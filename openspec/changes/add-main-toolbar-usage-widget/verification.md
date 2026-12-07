@@ -6,12 +6,12 @@ Platform: WebStorm 2026.3.0.1 (build 263.7307.348), macOS (darwin), JDK 21 (Temu
 ## Automated checks
 
 All commands were run from the repository root on branch `change/add-main-toolbar-usage-widget`
-at commit `75dcd65` (final code commit, after the final review fix wave).
+at commit `eed853e` (final code commit, after the security fix wave).
 
 | Command | Outcome |
 | --- | --- |
-| `./gradlew cleanTest test` | BUILD SUCCESSFUL. JUnit XML reports: 15 suites, **65 tests**, 0 failures, 0 errors, 0 skipped. (`./gradlew test` alone reported `UP-TO-DATE`; `cleanTest` was used to force execution and count results.) |
-| `./gradlew buildPlugin` | BUILD SUCCESSFUL. Archive: `/Users/user/rep.localized/opencode-intellij-widget/build/distributions/opencode-intellij-widget-0.1.0.zip` (84,384 bytes). |
+| `./gradlew cleanTest test` | BUILD SUCCESSFUL. JUnit XML reports: 15 suites, **66 tests**, 0 failures, 0 errors, 0 skipped. (`./gradlew test` alone reported `UP-TO-DATE`; `cleanTest` was used to force execution and count results.) |
+| `./gradlew buildPlugin` | BUILD SUCCESSFUL. Archive: `/Users/user/rep.localized/opencode-intellij-widget/build/distributions/opencode-intellij-widget-0.1.0.zip` (84,720 bytes). |
 | `openspec validate --all --strict` | Passed: `✓ change/add-main-toolbar-usage-widget`, `Totals: 1 passed, 0 failed (1 items)`. |
 | `./gradlew build` | BUILD SUCCESSFUL (documented README command re-verified). |
 | `./gradlew test --tests "dev.local.opencode.usage.domain.UsageCalculatorTest"` | BUILD SUCCESSFUL (documented single-test command re-verified). |
