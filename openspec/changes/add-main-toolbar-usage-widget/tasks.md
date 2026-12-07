@@ -37,11 +37,11 @@
 - [ ] 5.1 Реализовать `CustomComponentAction` в Main Toolbar и компонент виджета со всеми состояниями; проверки `Successful data display`, `Zero spend and zero usage`, `Small non-zero percentage`, `Usage at or above the monthly limit`, `Percentage unavailable`, `Loading state`, `No-token state`, `Error with cached data` и `Error without cached data` проходят.
 - [ ] 5.2 Реализовать popup с расходом, использовано/лимит месяца, временем сброса, временем обновления, Refresh и Settings; проверки `Popup contents` и `Popup from error state` проходят.
 - [ ] 5.3 Добавить действие ручного обновления в группу toolbar; проверки `Manual refresh` и `Refresh in progress` проходят.
-- [ ] 5.4 Связать изменение настроек с немедленным обновлением виджета; проверка `Scheduled refresh` проходит после смены интервала.
+- [x] 5.4 Связать изменение настроек с немедленным обновлением виджета; проверка `Scheduled refresh` проходит после смены интервала.
 
 ## 6. Интеграция и живая проверка
 
-- [ ] 6.1 Прогнать end-to-end тест с локальным HTTP-сервером для обоих эндпоинтов и ошибок; сценарии `Usage summary request`, `Monthly limit request`, `Unauthorized response` и `Malformed response` проходят.
+- [x] 6.1 Прогнать end-to-end тест с локальным HTTP-сервером для обоих эндпоинтов и ошибок; сценарии `Usage summary request`, `Monthly limit request`, `Unauthorized response` и `Malformed response` проходят.
 - [ ] 6.2 Собрать и установить плагин в sandbox WebStorm 2026.3; с реальным токеном проверить `Successful data display`, `Scheduled refresh`, `Manual refresh`, `No-token state` и `Error without cached data`.
 - [ ] 6.3 Записать команды, вывод и дату в `verification.md`; подтвердить `Token absent from diagnostics` и `Token survives restart`.
 - [ ] 6.4 Проверить, что README и `CLAUDE.md` соответствуют поведению сценариев `Successful data display`, `No-token state` и `Manual refresh`, и командам сборки; при расхождениях обновить. Проверка документации перед PR.

@@ -1,7 +1,10 @@
 package dev.local.opencode.usage.settings
 
+import com.intellij.openapi.application.ApplicationManager
 import dev.local.opencode.usage.api.ApiResult
+import dev.local.opencode.usage.api.HttpOpenCodeApi
 import dev.local.opencode.usage.api.OpenCodeApi
+import dev.local.opencode.usage.refresh.UsageRefreshService
 
 data class SettingsModel(val token: String?, val intervalMinutes: Int)
 
@@ -11,6 +14,15 @@ class SettingsController(
     private val api: OpenCodeApi,
     private val onApplied: () -> Unit
 ) {
+    constructor() : this(
+        PasswordSafeTokenStore(),
+        OpenCodeSettings.getInstance(),
+        HttpOpenCodeApi(),
+        onApplied = {
+            ApplicationManager.getApplication().getService(UsageRefreshService::class.java).refresh()
+        }
+    )
+
     fun load(): SettingsModel = SettingsModel(tokenStore.getToken(), settings.refreshIntervalMinutes)
 
     fun apply(token: String?, intervalMinutes: Int): Result<Unit> {

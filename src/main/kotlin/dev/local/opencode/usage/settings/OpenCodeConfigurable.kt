@@ -6,6 +6,8 @@ import javax.swing.JComponent
 class OpenCodeConfigurable(
     private val controller: SettingsController
 ) : SearchableConfigurable {
+    constructor() : this(SettingsController())
+
     private var panel: SettingsPanel? = null
 
     override fun getId(): String = "dev.local.opencode.usage.settings"
