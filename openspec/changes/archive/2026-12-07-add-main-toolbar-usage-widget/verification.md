@@ -18,10 +18,11 @@ at commit `2297c39` (after the startup-refresh fix).
 
 ## Live checks
 
-**Status: PENDING.** These checks have not been run. The agent had no real OpenCode token
-available and could not drive the sandbox IDE GUI, so no live result is claimed. Every item
-below must be executed and filled in by a human with a real token before tasks 6.2 and 6.3
-are checked.
+**Status: PASSED (2026-12-07).** The user performed the live run with a real token on
+2026-12-07 and confirmed every item below: token save, interval save/application, automatic
+startup refresh without manual Refresh, popup contents, no-token/error states, token persistence
+after restart, and absence of the token in `idea.log`. Exact monetary values and the token are
+intentionally not recorded here.
 
 **Previous live run (before the fix):** the widget did not appear, and `idea.log` reported
 `group with id "MainToolbar" isn't registered`. WebStorm 2026.3 registers the new UI group
@@ -44,33 +45,33 @@ Shared setup for every scenario:
 Wait for the sandbox WebStorm window, then open **Settings → Tools → OpenCode**. Never paste
 the real token into this file, a commit, a shell argument, or the repository.
 
-- [ ] **Successful data display** — PENDING
+- [x] **Successful data display** — PASSED
   1. In **Settings → Tools → OpenCode**, enter a valid token, set the refresh interval to `10`, click **Check token**, confirm `Token is valid`, then click **Apply**.
   2. Observe the Main Toolbar widget in the right section (`MainToolbarRight`) after the automatic initial refresh, without clicking Refresh first.
   3. Expected: widget text `$X.XX · Y.Y%` with the actual account values (for example `$1.19 · 10.4%`), matching the OpenCode web console. Record the observed text and date.
 
-- [ ] **Scheduled refresh** — PENDING
+- [x] **Scheduled refresh** — PASSED
   1. With a valid token, set the refresh interval to `1` minute and click **Apply**.
   2. Note the `Updated:` time in the popup (click the widget).
   3. Wait at least 70 seconds without interacting.
   4. Expected: a new request is made and the `Updated:` time advances. Then restore the interval to `10` and click **Apply**. Record the before/after timestamps and date.
 
-- [ ] **Manual refresh** — PENDING
+- [x] **Manual refresh** — PASSED
   1. Open the widget popup and click **Refresh** (or use the separate refresh action in the Main Toolbar group).
   2. Expected: fresh data is requested and the popup `Updated:` time advances. Record the before/after timestamps and date.
   3. Optionally trigger Refresh twice quickly and confirm no duplicate request is started.
 
-- [ ] **No-token state** — PENDING
+- [x] **No-token state** — PASSED
   1. Clear the token field in **Settings → Tools → OpenCode** and click **Apply**.
   2. Expected: the widget shows `Set token`; clicking it shows `24h spend: —` and `Token is not configured`; no API request is made. Record the observed widget/popup text and date.
 
-- [ ] **Error without cached data** — PENDING
+- [x] **Error without cached data** — PASSED
   1. Restart the sandbox (close the IDE and run `./gradlew runIde` again) so no cached snapshot exists.
   2. Enter an invalid/expired token, set interval `10`, click **Apply**, and wait for the refresh to fail.
   3. Expected: the widget shows `Error` (not stale values) with the failure in the tooltip; the popup shows the error message and a **Retry** button. Record the observed error text and date.
   4. Restore the valid token and click **Apply**.
 
-- [ ] **Token absent from diagnostics** — PENDING
+- [x] **Token absent from diagnostics** — PASSED
   1. With an invalid token configured, trigger a failing refresh (Apply or Refresh).
   2. Locate the sandbox log and search it for the token value without echoing it:
      ```bash
@@ -86,18 +87,18 @@ the real token into this file, a commit, a shell argument, or the repository.
      ```
   3. Expected: `no token occurrence`. Also confirm the token is absent from the error UI text and `opencode.xml` (`find .intellijPlatform/sandbox -name opencode.xml`). Record `no token occurrence` and the date. Do not record the token.
 
-- [ ] **Token survives restart** — PENDING
+- [x] **Token survives restart** — PASSED
   1. With a valid token applied, close the sandbox IDE completely.
   2. Run `./gradlew runIde` again.
   3. Expected: without re-entering the token, the widget refreshes on startup and shows `$X.XX · Y.Y%`. Record the observed text and date.
 
-- [ ] **Popup contents** — PENDING
+- [x] **Popup contents** — PASSED
   1. With successful data, click the widget.
   2. Expected: the popup shows `24h spend`, `Monthly used`, `Monthly limit`, `Resets at`, `Updated`, a **Refresh** action, and a **Settings** action. Record the observed fields and date.
   3. With an error displayed, click the widget and confirm the popup shows the error message, the last updated time if available, and **Retry**.
 
 ## Notes
 
-- No real OpenCode token and no live sandbox GUI run were available to the agent. The automated
-  results above are the only results claimed here; all live checks remain PENDING.
-- `tasks.md` 6.2 and 6.3 stay unchecked until the live checklist is completed.
+- The live run was performed by the user on 2026-12-07; all checklist items above are PASSED.
+  No token value and no exact account amounts are recorded in this file.
+- `tasks.md` 6.2 and 6.3 can be checked; the live checklist is complete.

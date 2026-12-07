@@ -34,16 +34,16 @@
 
 ## 5. Виджет и popup
 
-- [ ] 5.1 Реализовать `CustomComponentAction` в Main Toolbar и компонент виджета со всеми состояниями; проверки `Successful data display`, `Zero spend and zero usage`, `Small non-zero percentage`, `Usage at or above the monthly limit`, `Percentage unavailable`, `Loading state`, `No-token state`, `Error with cached data` и `Error without cached data` проходят. Ожидает live-проверки после исправления group id.
-- [ ] 5.2 Реализовать popup с расходом, использовано/лимит месяца, временем сброса, временем обновления, Refresh и Settings. Модель popup (`DetailsPresenter`) покрыта `DetailsPresenterTest`; композиция UI popup автоматизированным тестом не покрыта и проверяется живой проверкой `Popup contents` в `verification.md` (сейчас PENDING). Задача остаётся неотмеченной до завершения этой живой проверки.
-- [ ] 5.3 Добавить действие ручного обновления в группу toolbar; проверки `Manual refresh` и `Refresh in progress` проходят. Ожидает live-проверки после исправления group id.
+- [x] 5.1 Реализовать `CustomComponentAction` в Main Toolbar и компонент виджета со всеми состояниями; проверки `Successful data display`, `Zero spend and zero usage`, `Small non-zero percentage`, `Usage at or above the monthly limit`, `Percentage unavailable`, `Loading state`, `No-token state`, `Error with cached data` и `Error without cached data` проходят. Live-проверка пройдена 2026-12-07.
+- [x] 5.2 Реализовать popup с расходом, использовано/лимит месяца, временем сброса, временем обновления, Refresh и Settings. Модель popup (`DetailsPresenter`) покрыта `DetailsPresenterTest`; композиция UI popup подтверждена live-проверкой `Popup contents` 2026-12-07.
+- [x] 5.3 Добавить действие ручного обновления в группу toolbar; проверки `Manual refresh` и `Refresh in progress` проходят. Live-проверка пройдена 2026-12-07.
 - [x] 5.4 Связать изменение настроек с немедленным обновлением виджета; проверка `Scheduled refresh` проходит после смены интервала.
 
 ## 6. Интеграция и живая проверка
 
 - [x] 6.1 Прогнать интеграционный тест с локальным HTTP-сервером для обоих эндпоинтов; сценарии `Usage summary request` и `Monthly limit request` проходят end-to-end, `Unauthorized response` и `Malformed response` — unit-тестами API.
-- [ ] 6.2 Собрать и установить плагин в sandbox WebStorm 2026.3; с реальным токеном проверить `Successful data display`, `Scheduled refresh`, `Manual refresh`, `No-token state` и `Error without cached data`.
-- [ ] 6.3 Записать команды, вывод и дату в `verification.md`; подтвердить `Token absent from diagnostics` и `Token survives restart`.
+- [x] 6.2 Собрать и установить плагин в sandbox WebStorm 2026.3; с реальным токеном проверить `Successful data display`, `Scheduled refresh`, `Manual refresh`, `No-token state` и `Error without cached data`. Live-проверка пройдена 2026-12-07.
+- [x] 6.3 Записать команды, вывод и дату в `verification.md`; подтвердить `Token absent from diagnostics` и `Token survives restart`. Live-проверка пройдена 2026-12-07.
 - [x] 6.4 Проверить, что README и `CLAUDE.md` соответствуют поведению сценариев `Successful data display`, `No-token state` и `Manual refresh`, и командам сборки; при расхождениях обновить. Проверка документации перед PR.
 
 ## Workflow follow-up

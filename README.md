@@ -65,5 +65,5 @@ This starts a WebStorm 2026.3 sandbox with the plugin installed. It requires a G
 - No Tool Window — usage is shown only in the Main Toolbar widget and its popup.
 - No notifications or alerts when approaching the monthly limit.
 - WebStorm 2026.3 only (`since-build` and `until-build` are `263` / `263.*`).
-- Live GUI verification against a real OpenCode token is still pending; see `openspec/changes/add-main-toolbar-usage-widget/verification.md`.
+- Live GUI verification against a real OpenCode token passed on 2026-12-07; see `openspec/changes/archive/2026-12-07-add-main-toolbar-usage-widget/verification.md`.
 - No automatic retry/backoff for rate limits, and cached values are not persisted across IDE restarts.

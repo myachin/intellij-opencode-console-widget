@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 IntelliJ Platform plugin `opencode-intellij-widget`: показывает в Main Toolbar WebStorm расход OpenCode за 24 часа и процент месячного лимита в формате `$X.XX · Y.Y%`, с popup деталей, автообновлением по интервалу, ручным обновлением и настройками Tools → OpenCode. Аутентификация — токен пользователя, хранящийся в IDE PasswordSafe. Плагин read-only: только `GET` к `https://opencode.ai/console/api`. Следующий этап roadmap — отдельный Tool Window.
 
-Состояние: изменение `add-main-toolbar-usage-widget` реализовано в ветке `change/add-main-toolbar-usage-widget`; автотесты, сборка и `openspec validate --all --strict` проходят. Живая проверка в sandbox WebStorm с реальным токеном ещё не выполнена — см. `openspec/changes/add-main-toolbar-usage-widget/verification.md`; `tasks.md` 6.2–6.3 остаются открытыми.
+Состояние: изменение `add-main-toolbar-usage-widget` заархивировано 2026-12-07 в ветке `change/add-main-toolbar-usage-widget`; основные спеки созданы в `openspec/specs/`. Автотесты, сборка и `openspec validate --all --strict` проходят. Живая проверка в sandbox WebStorm с реальным токеном пройдена 2026-12-07 — см. `openspec/changes/archive/2026-12-07-add-main-toolbar-usage-widget/verification.md`; все задачи закрыты.
 
 ## Архитектура
 
@@ -26,7 +26,7 @@ UI тонкий: расчёты, форматирование и переход�
 
 - Нет Tool Window и уведомлений; данные видны только в виджете Main Toolbar и popup.
 - Поддерживается только WebStorm 2026.3 (`since-build` / `until-build` — `263` / `263.*`).
-- Живая проверка с реальным токеном не выполнена: `verification.md` содержит PENDING-чеклист, `tasks.md` 6.2–6.3 не закрыты.
+- Живая проверка с реальным токеном пройдена 2026-12-07; результаты — в `verification.md`.
 - Нет автоматических повторов/backoff при 429; кэш значений не переживает перезапуск IDE.
 
 ## Обязательный процесс
