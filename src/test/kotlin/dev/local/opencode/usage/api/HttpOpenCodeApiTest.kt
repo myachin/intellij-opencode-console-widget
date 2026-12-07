@@ -1,0 +1,85 @@
+package dev.local.opencode.usage.api
+
+import dev.local.opencode.usage.domain.GoStatus
+import dev.local.opencode.usage.domain.UsageSummary
+import dev.local.opencode.usage.testutil.TestHttpServer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class HttpOpenCodeApiTest {
+    @Test
+    fun `sends bearer token with GET`() {
+        TestHttpServer().use { server ->
+            val api = HttpOpenCodeApi(baseUrl = server.baseUrl)
+            val result = api.fetchUsageSummary("secret-token")
+            assertTrue(result is ApiResult.Success)
+            assertEquals("GET", server.lastMethod)
+            assertEquals("/console/api/usage/summary?range=24h", server.lastPath)
+            assertEquals("Bearer secret-token", server.lastAuth)
+        }
+    }
+
+    @Test
+    fun `maps 401 without leaking token`() {
+        TestHttpServer(status = 401, body = """{"error":"unauthorized"}""").use { server ->
+            val api = HttpOpenCodeApi(baseUrl = server.baseUrl)
+            val result = api.fetchUsageSummary("secret-token") as ApiResult.Failure
+            assertEquals(ApiError.Unauthorized(), result.error)
+            assertFalse(result.error.message.contains("secret-token"))
+        }
+    }
+
+    @Test
+    fun `maps 429`() {
+        TestHttpServer(status = 429, body = """{"error":"rate limited"}""").use { server ->
+            val result = HttpOpenCodeApi(baseUrl = server.baseUrl).fetchUsageSummary("token")
+            assertEquals(ApiError.RateLimited(), (result as ApiResult.Failure).error)
+        }
+    }
+
+    @Test
+    fun `maps 500`() {
+        TestHttpServer(status = 500, body = """{"error":"boom"}""").use { server ->
+            val result = HttpOpenCodeApi(baseUrl = server.baseUrl).fetchUsageSummary("token")
+            assertEquals(ApiError.Server(500), (result as ApiResult.Failure).error)
+        }
+    }
+
+    @Test
+    fun `maps malformed json`() {
+        TestHttpServer(body = "not-json").use { server ->
+            val result = HttpOpenCodeApi(baseUrl = server.baseUrl).fetchUsageSummary("token")
+            assertTrue((result as ApiResult.Failure).error is ApiError.MalformedResponse)
+        }
+    }
+
+    @Test
+    fun `parses go status month meter`() {
+        val json = """{"access":{"meters":{"month":{"limitMicroCents":"6000000000","usedMicroCents":"625422489"}}}}"""
+        TestHttpServer(body = json).use { server ->
+            val result = HttpOpenCodeApi(baseUrl = server.baseUrl).fetchGoStatus("token")
+            val status = (result as ApiResult.Success).value
+            assertEquals(6000000000L, status.monthlyLimitMicroCents)
+            assertEquals(625422489L, status.monthlyUsedMicroCents)
+        }
+    }
+
+    @Test
+    fun `validates token via go status`() {
+        TestHttpServer(body = """{"access":{"meters":{}}}""").use { server ->
+            val result = HttpOpenCodeApi(baseUrl = server.baseUrl).validateToken("token")
+            assertTrue(result is ApiResult.Success)
+            assertEquals("/console/api/go/status", server.lastPath)
+        }
+    }
+
+    @Test
+    fun `invalid token validation maps to unauthorized`() {
+        TestHttpServer(status = 401, body = """{"error":"unauthorized"}""").use { server ->
+            val result = HttpOpenCodeApi(baseUrl = server.baseUrl).validateToken("token")
+            assertEquals(ApiError.Unauthorized(), (result as ApiResult.Failure).error)
+        }
+    }
+}

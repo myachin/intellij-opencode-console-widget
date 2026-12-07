@@ -15,9 +15,9 @@
 - [x] 2.2 Реализовать форматирование USD `$1.19` с двумя знаками; тесты `Successful data display` (часть расхода) и `Zero spend and zero usage` (часть расхода) проходят.
 - [x] 2.3 Определить модель `GoStatus` и расчёт процента; тесты `Calculate monthly percentage`, `Zero limit` и `Missing month meter` проходят. DTO-разбор `access.meters.month` — в 2.5.
 - [x] 2.4 Реализовать форматирование процента с одним знаком, `<0.1%`, `100+` и `—`; тесты `Small non-zero percentage`, `Usage at or above the monthly limit` и `Percentage unavailable` проходят.
-- [ ] 2.5 Реализовать HTTP-клиент с base URL, Bearer-заголовком, таймаутами, только GET и DTO-разбором `totalCostMicroCents` / `access.meters.month`; интеграционные тесты `Usage summary request`, `Monthly limit request` и `Read-only access` проходят.
-- [ ] 2.6 Реализовать типизированные ошибки 401, 429, 5xx, сети и некорректного JSON с сохранением последнего снимка; тесты `Unauthorized response`, `Rate-limited response`, `Network failure`, `Malformed response` и `Server error` проходят.
-- [ ] 2.7 Добавить redaction-проверку токена в логах и сообщениях; тест `Token absent from diagnostics` проходит.
+- [x] 2.5 Реализовать HTTP-клиент с base URL, Bearer-заголовком, таймаутами, только GET и DTO-разбором `totalCostMicroCents` / `access.meters.month`; интеграционные тесты `Usage summary request`, `Monthly limit request` и `Read-only access` проходят.
+- [x] 2.6 Реализовать типизированные ошибки 401, 429, 5xx, сети и некорректного JSON с сохранением последнего снимка; тесты `Unauthorized response`, `Rate-limited response`, `Network failure`, `Malformed response` и `Server error` проходят.
+- [x] 2.7 Добавить redaction-проверку токена в логах и сообщениях; тест `Token absent from diagnostics` проходит.
 
 ## 3. Состояние и обновление
 
