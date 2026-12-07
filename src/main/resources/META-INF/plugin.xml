@@ -5,4 +5,7 @@
     <description>Shows OpenCode 24-hour spend and monthly limit usage in the Main Toolbar.</description>
     <depends>com.intellij.modules.platform</depends>
     <idea-version since-build="263" until-build="263.*"/>
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="dev.local.opencode.usage.state.UsageStateStore"/>
+    </extensions>
 </idea-plugin>
