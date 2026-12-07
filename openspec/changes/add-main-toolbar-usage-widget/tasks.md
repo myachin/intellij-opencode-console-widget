@@ -1,0 +1,54 @@
+# Tasks
+
+Для каждой задачи сначала пишется падающий тест, затем минимальная реализация. Ссылки в backticks — имена сценариев из delta-спек.
+
+## 1. Фундамент и сборка
+
+- [ ] 1.1 Создать Gradle IntelliJ Platform проект на Kotlin с JDK 21 и целевой WebStorm 2026.3; проверить, что `./gradlew build` завершается успешно. Предусловие для `Usage summary request` и `Monthly limit request`.
+- [ ] 1.2 Настроить `plugin.xml`, plugin ID, диапазон `263.*` и группу `MainToolbar`; проверить `./gradlew build` и загрузку плагина в sandbox. Предусловие для `Successful data display`.
+- [ ] 1.3 Подключить JUnit 5 и IntelliJ Platform test framework, добавить smoke-тест; проверить `./gradlew test`. Предусловие для `Convert micro-cents to USD` и остальных сценарных тестов.
+- [ ] 1.4 Обновить README и `CLAUDE.md` командами сборки, запуска и тестов; проверить, что команды из документации выполняются как написано. Документирует проверки `Usage summary request` и `Monthly limit request`.
+
+## 2. API-клиент и расчёты
+
+- [ ] 2.1 Определить DTO `usage/summary` и реализовать разбор `totalCostMicroCents`; тесты `Convert micro-cents to USD` и `Zero spend` проходят.
+- [ ] 2.2 Реализовать форматирование USD `$1.19` с двумя знаками; тесты `Successful data display` (часть расхода) и `Zero spend and zero usage` (часть расхода) проходят.
+- [ ] 2.3 Реализовать разбор `access.meters.month` и расчёт процента; тесты `Calculate monthly percentage`, `Zero limit` и `Missing month meter` проходят.
+- [ ] 2.4 Реализовать форматирование процента с одним знаком, `<0.1%`, `100+` и `—`; тесты `Small non-zero percentage`, `Usage at or above the monthly limit` и `Percentage unavailable` проходят.
+- [ ] 2.5 Реализовать HTTP-клиент с base URL, Bearer-заголовком, таймаутами и только GET; интеграционные тесты `Usage summary request`, `Monthly limit request` и `Read-only access` проходят.
+- [ ] 2.6 Реализовать типизированные ошибки 401, 429, 5xx, сети и некорректного JSON с сохранением последнего снимка; тесты `Unauthorized response`, `Rate-limited response`, `Network failure`, `Malformed response` и `Server error` проходят.
+- [ ] 2.7 Добавить redaction-проверку токена в логах и сообщениях; тест `Token absent from diagnostics` проходит.
+
+## 3. Состояние и обновление
+
+- [ ] 3.1 Реализовать `UsageStateStore` и модель состояний; тесты `Loading state`, `No-token state`, `Error with cached data` и `Error without cached data` проходят.
+- [ ] 3.2 Реализовать атомарное объединение двух ответов и сохранение последнего полного снимка; тесты `Error with cached data` и `Rate-limited response` проходят.
+- [ ] 3.3 Реализовать планировщик с интервалом, стартовым обновлением и остановкой при dispose; тесты `Scheduled refresh`, `Refresh on startup` и `Dispose stops refresh` проходят.
+- [ ] 3.4 Реализовать ручное обновление и защиту от дублей; тесты `Manual refresh` и `Refresh in progress` проходят.
+
+## 4. Настройки и токен
+
+- [ ] 4.1 Реализовать `TokenStore` поверх PasswordSafe и `OpenCodeSettings` только с интервалом; тесты `Save token`, `Remove token`, `Token survives restart` и `Default interval` проходят.
+- [ ] 4.2 Реализовать настройки Tools → OpenCode: токен, интервал, проверка токена; тесты `Valid interval`, `Invalid interval`, `Valid token`, `Invalid token`, `Validation network failure` и `Settings contain no mutation actions` проходят.
+- [ ] 4.3 Проверить, что токен не попадает в XML и корректно загружается после перезапуска; тесты `Save token`, `Token survives restart` и `Token absent from diagnostics` проходят.
+
+## 5. Виджет и popup
+
+- [ ] 5.1 Реализовать `CustomComponentAction` в Main Toolbar и компонент виджета со всеми состояниями; проверки `Successful data display`, `Zero spend and zero usage`, `Small non-zero percentage`, `Usage at or above the monthly limit`, `Percentage unavailable`, `Loading state`, `No-token state`, `Error with cached data` и `Error without cached data` проходят.
+- [ ] 5.2 Реализовать popup с расходом, использовано/лимит месяца, временем сброса, временем обновления, Refresh и Settings; проверки `Popup contents` и `Popup from error state` проходят.
+- [ ] 5.3 Добавить действие ручного обновления в группу toolbar; проверки `Manual refresh` и `Refresh in progress` проходят.
+- [ ] 5.4 Связать изменение настроек с немедленным обновлением виджета; проверка `Scheduled refresh` проходит после смены интервала.
+
+## 6. Интеграция и живая проверка
+
+- [ ] 6.1 Прогнать end-to-end тест с локальным HTTP-сервером для обоих эндпоинтов и ошибок; сценарии `Usage summary request`, `Monthly limit request`, `Unauthorized response` и `Malformed response` проходят.
+- [ ] 6.2 Собрать и установить плагин в sandbox WebStorm 2026.3; с реальным токеном проверить `Successful data display`, `Scheduled refresh`, `Manual refresh`, `No-token state` и `Error without cached data`.
+- [ ] 6.3 Записать команды, вывод и дату в `verification.md`; подтвердить `Token absent from diagnostics` и `Token survives restart`.
+- [ ] 6.4 Проверить, что README и `CLAUDE.md` соответствуют поведению сценариев `Successful data display`, `No-token state` и `Manual refresh`, и командам сборки; при расхождениях обновить. Проверка документации перед PR.
+
+## Workflow follow-up
+
+- Архивировать изменение через `/openspec-archive-change` в этой же ветке после закрытия задач и проверок.
+- Обновить основные спеки при архивировании и прогнать `openspec validate --all`.
+- Перед PR прогнать `/security-review` по диффу и исправить или явно принять найденное.
+- Создать PR только по явной просьбе пользователя.

@@ -8,8 +8,8 @@ context: |
 # Per-artifact rules (mandatory)
 rules:
   specs:
-    - Every ### Requirement must contain at least one #### Scenario with WHEN/THEN.
-    - Every #### Scenario must be verifiable by an automated test; if a scenario cannot be automated, state why and describe the live check.
+    - "Every ### Requirement must contain at least one #### Scenario with WHEN/THEN."
+    - "Every #### Scenario must be verifiable by an automated test; if a scenario cannot be automated, state why and describe the live check."
   design:
     - Every Risk must have an explicit Mitigation.
   tasks:
@@ -23,5 +23,5 @@ operations:
       - "Track progress in tasks.md, one checkbox per task."
   archive:
     guidance:
-      - Before archiving, confirm every #### Scenario is covered by an automated test and verification.md records the live checks.
+      - "Before archiving, confirm every #### Scenario is covered by an automated test and verification.md records the live checks."
       - Update the main specs in the same branch as part of the archive.
