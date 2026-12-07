@@ -6,12 +6,12 @@ Platform: WebStorm 2026.3.0.1 (build 263.7307.348), macOS (darwin), JDK 21 (Temu
 ## Automated checks
 
 All commands were run from the repository root on branch `change/add-main-toolbar-usage-widget`
-at commit `30e6b17` (after the MainToolbarRight fix).
+at commit `2297c39` (after the startup-refresh fix).
 
 | Command | Outcome |
 | --- | --- |
-| `./gradlew cleanTest test` | BUILD SUCCESSFUL. JUnit XML reports: 16 suites, **67 tests**, 0 failures, 0 errors, 0 skipped. (`./gradlew test` alone reported `UP-TO-DATE`; `cleanTest` was used to force execution and count results.) |
-| `./gradlew buildPlugin` | BUILD SUCCESSFUL. Archive: `/Users/user/rep.localized/opencode-intellij-widget/build/distributions/opencode-intellij-widget-0.1.0.zip` (84,723 bytes). |
+| `./gradlew cleanTest test` | BUILD SUCCESSFUL. JUnit XML reports: 16 suites, **69 tests**, 0 failures, 0 errors, 0 skipped. (`./gradlew test` alone reported `UP-TO-DATE`; `cleanTest` was used to force execution and count results.) |
+| `./gradlew buildPlugin` | BUILD SUCCESSFUL. Archive: `/Users/user/rep.localized/opencode-intellij-widget/build/distributions/opencode-intellij-widget-0.1.0.zip` (85,128 bytes). |
 | `openspec validate --all --strict` | Passed: `✓ change/add-main-toolbar-usage-widget`, `Totals: 1 passed, 0 failed (1 items)`. |
 | `./gradlew build` | BUILD SUCCESSFUL (documented README command re-verified). |
 | `./gradlew test --tests "dev.local.opencode.usage.domain.UsageCalculatorTest"` | BUILD SUCCESSFUL (documented single-test command re-verified). |
@@ -28,6 +28,13 @@ are checked.
 `MainToolbarNewUI` with the right section `MainToolbarRight`; the plugin now targets
 `MainToolbarRight` (see commit `30e6b17`). Rerun from a fresh sandbox after the fix.
 
+**Previous live run (after MainToolbarRight fix):** the widget appeared but stayed `Set token`
+until the user clicked Refresh, and interval refresh did not start. Cause: the only automatic
+trigger was the project-scoped startup activity, which could run before the token was readable;
+the `NoToken` path did not re-arm the scheduler and the widget did not request a refresh on first
+display. Fixed in `2297c39`: the widget requests refresh when first displayed in `NoToken`, and
+the engine re-arms the scheduler on `NoToken`. Rerun from a fresh sandbox after the fix.
+
 Shared setup for every scenario:
 
 ```bash
@@ -39,7 +46,7 @@ the real token into this file, a commit, a shell argument, or the repository.
 
 - [ ] **Successful data display** — PENDING
   1. In **Settings → Tools → OpenCode**, enter a valid token, set the refresh interval to `10`, click **Check token**, confirm `Token is valid`, then click **Apply**.
-  2. Observe the Main Toolbar widget in the right section (`MainToolbarRight`) after the initial refresh.
+  2. Observe the Main Toolbar widget in the right section (`MainToolbarRight`) after the automatic initial refresh, without clicking Refresh first.
   3. Expected: widget text `$X.XX · Y.Y%` with the actual account values (for example `$1.19 · 10.4%`), matching the OpenCode web console. Record the observed text and date.
 
 - [ ] **Scheduled refresh** — PENDING
