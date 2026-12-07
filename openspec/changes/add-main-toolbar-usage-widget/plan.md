@@ -2552,3 +2552,10 @@ Create a PR only on explicit user request.
 - Если `TestFrameworkType.Platform.JUnit5` недоступен в выбранной версии Gradle-плагина, использовать `TestFrameworkType.Platform` и JUnit 4 только для платформенных тестов, оставив JUnit 5 для чистых тестов; зафиксировать выбор в commit message.
 - Если `com.google.gson` не виден на compile classpath, добавить `compileOnly("com.google.code.gson:gson:2.11.0")` и проверить загрузку плагина в sandbox; не добавлять вторую копию Gson в runtime без необходимости.
 - Если `MainToolbar` в WebStorm 2026.3 не рендерит `CustomComponentAction`, fallback — обычное действие, открывающее popup; зафиксировать отклонение в design и PR.
+
+## Execution adjustments (during apply)
+
+- Task 6 выполняется раньше Task 5: `UsageRefreshEngine` использует `TokenStore` и `OpenCodeSettings`, создаваемые в Task 6. Тесты Task 5 переиспользуют `FakeOpenCodeApi` и `FakeTokenStore` из Task 6.
+- Конструкторы без аргументов `SettingsController()` и `OpenCodeConfigurable()` отложены до Task 9: им нужен `UsageRefreshService`. В Task 6/7 реализуются только первичные конструкторы.
+- Регистрация `applicationConfigurable` отложена до Task 9 по той же причине.
+- `tasks.md` 3.2 (атомарное объединение и последний снимок) реализуется в Task 5.
