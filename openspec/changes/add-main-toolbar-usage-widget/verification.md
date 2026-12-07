@@ -62,10 +62,14 @@ the real token into this file, a commit, a shell argument, or the repository.
   1. With an invalid token configured, trigger a failing refresh (Apply or Refresh).
   2. Locate the sandbox log and search it for the token value without echoing it:
      ```bash
-     LOG=$(find .intellijPlatform/sandbox build -name idea.log 2>/dev/null | head -1)
-     read -rs OPENCODE_TOKEN   # paste the token at the prompt; input is not echoed
-     grep -F -- "$OPENCODE_TOKEN" "$LOG" && echo "LEAK FOUND" || echo "no token occurrence"
-     unset OPENCODE_TOKEN
+     LOG=$(find .intellijPlatform/sandbox -path '*/log/idea.log' 2>/dev/null | head -1)
+     if [ -z "$LOG" ]; then
+       echo "ERROR: live sandbox log not found (expected */log/idea.log)"
+     else
+       read -rs OPENCODE_TOKEN   # paste the token at the prompt; input is not echoed
+       if grep -qF -- "$OPENCODE_TOKEN" "$LOG"; then echo "LEAK FOUND"; else echo "no token occurrence"; fi
+       unset OPENCODE_TOKEN
+     fi
      ```
   3. Expected: `no token occurrence`. Also confirm the token is absent from the error UI text and `opencode.xml` (`find .intellijPlatform/sandbox -name opencode.xml`). Record `no token occurrence` and the date. Do not record the token.
 
