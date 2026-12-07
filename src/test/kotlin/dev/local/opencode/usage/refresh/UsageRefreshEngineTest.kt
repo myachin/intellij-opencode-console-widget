@@ -42,12 +42,13 @@ class UsageRefreshEngineTest {
     }
 
     @Test
-    fun `no token shows no-token state and skips api`() {
+    fun `no token shows no-token state, skips api and reschedules`() {
         tokenStore.token = null
         engine.refresh()
         runner.runNext()
         assertEquals(UsageWidgetState.NoToken, stateStore.state)
         assertEquals(0, api.calls)
+        assertEquals(10 * 60_000L, scheduler.delayMillis)
     }
 
     @Test

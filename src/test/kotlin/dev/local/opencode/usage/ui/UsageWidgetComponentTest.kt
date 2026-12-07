@@ -50,4 +50,29 @@ class UsageWidgetComponentTest {
             component.dispose()
         }
     }
+
+    @Test
+    fun `requests refresh when first displayed without data`() {
+        val store = UsageStateStore()
+        var refreshes = 0
+        val component = UsageWidgetComponent(store) { refreshes++ }
+        try {
+            assertEquals(1, refreshes)
+        } finally {
+            component.dispose()
+        }
+    }
+
+    @Test
+    fun `does not request refresh when first displayed with data`() {
+        val store = UsageStateStore()
+        store.update(UsageWidgetState.Ready(snapshot))
+        var refreshes = 0
+        val component = UsageWidgetComponent(store) { refreshes++ }
+        try {
+            assertEquals(0, refreshes)
+        } finally {
+            component.dispose()
+        }
+    }
 }

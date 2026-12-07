@@ -5,7 +5,9 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBUI
+import dev.local.opencode.usage.refresh.UsageRefreshService
 import dev.local.opencode.usage.state.UsageStateStore
+import dev.local.opencode.usage.state.UsageWidgetState
 import java.awt.BorderLayout
 import java.awt.Cursor
 import java.awt.event.MouseAdapter
@@ -14,7 +16,10 @@ import java.beans.PropertyChangeListener
 import javax.swing.JPanel
 
 class UsageWidgetComponent(
-    private val store: UsageStateStore = ApplicationManager.getApplication().getService(UsageStateStore::class.java)
+    private val store: UsageStateStore = ApplicationManager.getApplication().getService(UsageStateStore::class.java),
+    private val refreshOnDisplay: () -> Unit = {
+        ApplicationManager.getApplication().getService(UsageRefreshService::class.java).refresh()
+    }
 ) : JPanel(BorderLayout()), Disposable {
     private val label = JBLabel()
     private val listener = PropertyChangeListener {
@@ -31,6 +36,9 @@ class UsageWidgetComponent(
         })
         store.addListener(listener)
         render()
+        if (store.state is UsageWidgetState.NoToken) {
+            refreshOnDisplay()
+        }
     }
 
     private fun render() {

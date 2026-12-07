@@ -45,6 +45,7 @@ class UsageRefreshEngine(
                     val token = tokenStore.getToken()
                     if (token.isNullOrBlank()) {
                         stateStore.update(UsageWidgetState.NoToken)
+                        scheduleNext()
                         return@run
                     }
                     stateStore.update(UsageWidgetState.Loading(lastSnapshot))
@@ -56,9 +57,7 @@ class UsageRefreshEngine(
                         is ApiResult.Failure ->
                             stateStore.update(UsageWidgetState.Error(result.error.message, lastSnapshot))
                     }
-                    if (!closed.get()) {
-                        scheduler.schedule(settings.refreshIntervalMinutes * 60_000L) { refresh() }
-                    }
+                    scheduleNext()
                 } finally {
                     inFlight.set(false)
                     if (!closed.get() && pendingRefresh.compareAndSet(true, false)) refresh()
@@ -67,6 +66,12 @@ class UsageRefreshEngine(
         } catch (failure: Throwable) {
             inFlight.set(false)
             throw failure
+        }
+    }
+
+    private fun scheduleNext() {
+        if (!closed.get()) {
+            scheduler.schedule(settings.refreshIntervalMinutes * 60_000L) { refresh() }
         }
     }
 
