@@ -4,10 +4,10 @@
 
 ## 1. Фундамент и сборка
 
-- [ ] 1.1 Создать Gradle IntelliJ Platform проект на Kotlin с JDK 21 и целевой WebStorm 2026.3; проверить, что `./gradlew build` завершается успешно. Предусловие для `Usage summary request` и `Monthly limit request`.
-- [ ] 1.2 Настроить `plugin.xml`, plugin ID, диапазон `263.*` и группу `MainToolbar`; проверить `./gradlew build` и загрузку плагина в sandbox. Предусловие для `Successful data display`.
-- [ ] 1.3 Подключить JUnit 5 и IntelliJ Platform test framework, добавить smoke-тест; проверить `./gradlew test`. Предусловие для `Convert micro-cents to USD` и остальных сценарных тестов.
-- [ ] 1.4 Обновить README и `CLAUDE.md` командами сборки, запуска и тестов; проверить, что команды из документации выполняются как написано. Документирует проверки `Usage summary request` и `Monthly limit request`.
+- [x] 1.1 Создать Gradle IntelliJ Platform проект на Kotlin с JDK 21 и целевой WebStorm 2026.3; проверить, что `./gradlew build` завершается успешно. Предусловие для `Usage summary request` и `Monthly limit request`.
+- [x] 1.2 Настроить `plugin.xml`, plugin ID, диапазон `263.*` и группу `MainToolbar`; проверить `./gradlew build` и загрузку плагина в sandbox. Предусловие для `Successful data display`.
+- [x] 1.3 Подключить JUnit 5 и IntelliJ Platform test framework, добавить smoke-тест; проверить `./gradlew test`. Предусловие для `Convert micro-cents to USD` и остальных сценарных тестов.
+- [x] 1.4 Обновить README и `CLAUDE.md` командами сборки, запуска и тестов; проверить, что команды из документации выполняются как написано. Документирует проверки `Usage summary request` и `Monthly limit request`.
 
 ## 2. API-клиент и расчёты
 
