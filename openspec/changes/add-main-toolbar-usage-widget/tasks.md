@@ -34,9 +34,9 @@
 
 ## 5. Виджет и popup
 
-- [x] 5.1 Реализовать `CustomComponentAction` в Main Toolbar и компонент виджета со всеми состояниями; проверки `Successful data display`, `Zero spend and zero usage`, `Small non-zero percentage`, `Usage at or above the monthly limit`, `Percentage unavailable`, `Loading state`, `No-token state`, `Error with cached data` и `Error without cached data` проходят.
+- [ ] 5.1 Реализовать `CustomComponentAction` в Main Toolbar и компонент виджета со всеми состояниями; проверки `Successful data display`, `Zero spend and zero usage`, `Small non-zero percentage`, `Usage at or above the monthly limit`, `Percentage unavailable`, `Loading state`, `No-token state`, `Error with cached data` и `Error without cached data` проходят. Ожидает live-проверки после исправления group id.
 - [ ] 5.2 Реализовать popup с расходом, использовано/лимит месяца, временем сброса, временем обновления, Refresh и Settings. Модель popup (`DetailsPresenter`) покрыта `DetailsPresenterTest`; композиция UI popup автоматизированным тестом не покрыта и проверяется живой проверкой `Popup contents` в `verification.md` (сейчас PENDING). Задача остаётся неотмеченной до завершения этой живой проверки.
-- [x] 5.3 Добавить действие ручного обновления в группу toolbar; проверки `Manual refresh` и `Refresh in progress` проходят.
+- [ ] 5.3 Добавить действие ручного обновления в группу toolbar; проверки `Manual refresh` и `Refresh in progress` проходят. Ожидает live-проверки после исправления group id.
 - [x] 5.4 Связать изменение настроек с немедленным обновлением виджета; проверка `Scheduled refresh` проходит после смены интервала.
 
 ## 6. Интеграция и живая проверка

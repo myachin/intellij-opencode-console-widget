@@ -17,7 +17,7 @@ IntelliJ Platform plugin `opencode-intellij-widget`: показывает в Mai
 - `state` — `UsageStateStore` (application service) и `UsageWidgetState`; UI подписывается на изменения.
 - `refresh` — `UsageRefreshEngine` (атомарное объединение двух ответов, защита от дублей, dispose), `UsageRefreshService` (application service), платформенные `AlarmRefreshScheduler` и `PlatformRefreshRunner`.
 - `settings` — `OpenCodeSettings` (persistent, только интервал), `TokenStore` / `PasswordSafeTokenStore`, `SettingsController`, `SettingsPanel`, `OpenCodeConfigurable`.
-- `ui` — `OpenCodeUsageWidgetAction` (`CustomComponentAction` в группе `MainToolbar`), `UsageWidgetComponent`, `UsageDetailsPopup`, `WidgetPresenter`, `DetailsPresenter`.
+- `ui` — `OpenCodeUsageWidgetAction` (`CustomComponentAction` в группе `MainToolbarRight`, правая секция `MainToolbarNewUI` в WebStorm 2026.3), `UsageWidgetComponent`, `UsageDetailsPopup`, `WidgetPresenter`, `DetailsPresenter`.
 - `OpenCodeStartupActivity` — запуск обновления при старте IDE.
 
 UI тонкий: расчёты, форматирование и переходы состояний тестируются без запуска IDE. Регистрация сервисов, настроек, startup activity и actions — в `src/main/resources/META-INF/plugin.xml`.

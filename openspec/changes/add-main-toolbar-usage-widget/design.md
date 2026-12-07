@@ -102,11 +102,11 @@ sealed interface UsageWidgetState {
 
 ### D8. Виджет Main Toolbar
 
-- `OpenCodeUsageWidgetAction` реализует `CustomComponentAction` и добавляется в группу `MainToolbar` через `plugin.xml`.
+- `OpenCodeUsageWidgetAction` реализует `CustomComponentAction` и добавляется в группу `MainToolbarRight` (правая секция `MainToolbarNewUI` в WebStorm 2026.3) через `plugin.xml`.
 - Компонент — `JBLabel` с иконкой и текстом; tooltip показывает время обновления или ошибку; клик открывает `JBPopup`.
 - Состояния: загрузка (индикатор, при наличии — кэш), нет токена («Set token»), готово (`$1.19 · 10.4%`), ошибка (кэш + предупреждение или текст ошибки).
 - Popup: расход за 24 часа, использовано/лимит месяца в USD, время сброса, время обновления, действия Refresh (в состоянии ошибки — Retry) и Settings.
-- Ручное обновление также доступно отдельным действием в группе `MainToolbar`.
+- Ручное обновление также доступно отдельным действием в группе `MainToolbarRight`.
 - API `CustomComponentAction` проверяется в WebStorm 2026.3; если кастомный компонент в Main Toolbar не поддерживается, fallback — кнопка, открывающая popup.
 - Строки UI — английские через `OpenCodeBundle.properties`; документация — русская. Локализация UI может быть добавлена позже.
 
