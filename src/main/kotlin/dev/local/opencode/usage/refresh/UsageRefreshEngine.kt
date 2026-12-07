@@ -21,6 +21,7 @@ class UsageRefreshEngine(
     private val clock: Clock = Clock.systemUTC()
 ) : AutoCloseable {
     private val inFlight = AtomicBoolean(false)
+    private val pendingRefresh = AtomicBoolean(false)
     private val started = AtomicBoolean(false)
     private val closed = AtomicBoolean(false)
 
@@ -32,11 +33,15 @@ class UsageRefreshEngine(
     }
 
     fun refresh() {
-        if (closed.get() || !inFlight.compareAndSet(false, true)) return
+        if (closed.get()) return
+        if (!inFlight.compareAndSet(false, true)) {
+            pendingRefresh.set(true)
+            return
+        }
         try {
             runner.run {
-                if (closed.get()) return@run
                 try {
+                    if (closed.get()) return@run
                     val token = tokenStore.getToken()
                     if (token.isNullOrBlank()) {
                         stateStore.update(UsageWidgetState.NoToken)
@@ -56,6 +61,7 @@ class UsageRefreshEngine(
                     }
                 } finally {
                     inFlight.set(false)
+                    if (!closed.get() && pendingRefresh.compareAndSet(true, false)) refresh()
                 }
             }
         } catch (failure: Throwable) {
@@ -80,6 +86,7 @@ class UsageRefreshEngine(
 
     override fun close() {
         closed.set(true)
+        pendingRefresh.set(false)
         scheduler.cancel()
     }
 }

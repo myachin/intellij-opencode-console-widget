@@ -11,6 +11,7 @@
         <applicationService serviceImplementation="dev.local.opencode.usage.refresh.UsageRefreshService"/>
         <applicationConfigurable
             id="dev.local.opencode.usage.settings"
+            parentId="tools"
             displayName="OpenCode"
             instance="dev.local.opencode.usage.settings.OpenCodeConfigurable"/>
         <startupActivity implementation="dev.local.opencode.usage.OpenCodeStartupActivity"/>

@@ -1,5 +1,6 @@
 package dev.local.opencode.usage.ui
 
+import com.intellij.icons.AllIcons
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.ui.components.JBLabel
@@ -35,6 +36,7 @@ class UsageWidgetComponent(
     private fun render() {
         val render = WidgetPresenter.render(store.state)
         label.text = render.text
+        label.icon = if (render.isError) AllIcons.General.Warning else null
         toolTipText = render.tooltip
     }
 

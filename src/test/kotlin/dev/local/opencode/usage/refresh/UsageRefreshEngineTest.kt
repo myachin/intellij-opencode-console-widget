@@ -100,10 +100,27 @@ class UsageRefreshEngineTest {
     }
 
     @Test
-    fun `second refresh while in flight is ignored`() {
+    fun `second refresh while in flight does not start a concurrent request`() {
         engine.refresh()
         engine.refresh()
         assertEquals(1, runner.pending)
+    }
+
+    @Test
+    fun `refresh requested while in flight queues one follow-up refresh`() {
+        api.usage = ApiResult.Success(UsageSummary(119049775))
+        api.status = ApiResult.Success(GoStatus(625422489, 6000000000, null))
+        engine.refresh()
+        engine.refresh()
+        assertEquals(1, runner.pending)
+
+        runner.runNext()
+        assertEquals(2, api.calls)
+        assertEquals(1, runner.pending)
+
+        runner.runNext()
+        assertEquals(4, api.calls)
+        assertEquals(0, runner.pending)
     }
 
     @Test
