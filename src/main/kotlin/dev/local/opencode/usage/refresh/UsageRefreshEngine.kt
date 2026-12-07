@@ -23,6 +23,8 @@ class UsageRefreshEngine(
     private val inFlight = AtomicBoolean(false)
     private val started = AtomicBoolean(false)
     private val closed = AtomicBoolean(false)
+
+    @Volatile
     private var lastSnapshot: UsageSnapshot? = null
 
     fun start() {
@@ -31,28 +33,34 @@ class UsageRefreshEngine(
 
     fun refresh() {
         if (closed.get() || !inFlight.compareAndSet(false, true)) return
-        runner.run {
-            try {
-                val token = tokenStore.getToken()
-                if (token.isNullOrBlank()) {
-                    stateStore.update(UsageWidgetState.NoToken)
-                    return@run
-                }
-                stateStore.update(UsageWidgetState.Loading(lastSnapshot))
-                when (val result = fetch(token)) {
-                    is ApiResult.Success -> {
-                        lastSnapshot = result.value
-                        stateStore.update(UsageWidgetState.Ready(result.value))
+        try {
+            runner.run {
+                if (closed.get()) return@run
+                try {
+                    val token = tokenStore.getToken()
+                    if (token.isNullOrBlank()) {
+                        stateStore.update(UsageWidgetState.NoToken)
+                        return@run
                     }
-                    is ApiResult.Failure ->
-                        stateStore.update(UsageWidgetState.Error(result.error.message, lastSnapshot))
+                    stateStore.update(UsageWidgetState.Loading(lastSnapshot))
+                    when (val result = fetch(token)) {
+                        is ApiResult.Success -> {
+                            lastSnapshot = result.value
+                            stateStore.update(UsageWidgetState.Ready(result.value))
+                        }
+                        is ApiResult.Failure ->
+                            stateStore.update(UsageWidgetState.Error(result.error.message, lastSnapshot))
+                    }
+                    if (!closed.get()) {
+                        scheduler.schedule(settings.refreshIntervalMinutes * 60_000L) { refresh() }
+                    }
+                } finally {
+                    inFlight.set(false)
                 }
-                if (!closed.get()) {
-                    scheduler.schedule(settings.refreshIntervalMinutes * 60_000L) { refresh() }
-                }
-            } finally {
-                inFlight.set(false)
             }
+        } catch (failure: Throwable) {
+            inFlight.set(false)
+            throw failure
         }
     }
 

@@ -64,6 +64,28 @@ class UsageRefreshEngineTest {
     }
 
     @Test
+    fun `second endpoint failure preserves cached snapshot and never applies ready`() {
+        api.usage = ApiResult.Success(UsageSummary(119049775))
+        api.status = ApiResult.Success(GoStatus(625422489, 6000000000, null))
+        engine.refresh()
+        runner.runNext()
+        val previous = (stateStore.state as UsageWidgetState.Ready).snapshot
+
+        val transitions = mutableListOf<UsageWidgetState>()
+        stateStore.addListener { transitions += it.newValue as UsageWidgetState }
+
+        api.status = ApiResult.Failure(ApiError.Network())
+        engine.refresh()
+        runner.runNext()
+
+        val state = stateStore.state as UsageWidgetState.Error
+        assertEquals(previous, state.cached)
+        assertEquals("$1.19 · 10.4%", state.cached?.widgetText)
+        assertTrue(transitions.none { it is UsageWidgetState.Ready })
+        assertTrue(transitions.last() is UsageWidgetState.Error)
+    }
+
+    @Test
     fun `rate limited failure preserves cached snapshot`() {
         api.usage = ApiResult.Success(UsageSummary(119049775))
         api.status = ApiResult.Success(GoStatus(625422489, 6000000000, null))
@@ -82,6 +104,42 @@ class UsageRefreshEngineTest {
         engine.refresh()
         engine.refresh()
         assertEquals(1, runner.pending)
+    }
+
+    @Test
+    fun `scheduled callback triggers next refresh`() {
+        api.usage = ApiResult.Success(UsageSummary(119049775))
+        api.status = ApiResult.Success(GoStatus(625422489, 6000000000, null))
+        engine.refresh()
+        runner.runNext()
+        assertEquals(2, api.calls)
+
+        scheduler.delayMillis = null
+        scheduler.runNext()
+        assertEquals(1, runner.pending)
+        runner.runNext()
+
+        assertEquals(4, api.calls)
+        assertEquals(10 * 60_000L, scheduler.delayMillis)
+    }
+
+    @Test
+    fun `close stops refresh`() {
+        engine.close()
+        val callsBefore = api.calls
+        engine.refresh()
+        assertEquals(0, runner.pending)
+        assertEquals(callsBefore, api.calls)
+        assertEquals(UsageWidgetState.NoToken, stateStore.state)
+    }
+
+    @Test
+    fun `already queued refresh does not run after close`() {
+        engine.refresh()
+        engine.close()
+        runner.runNext()
+        assertEquals(0, api.calls)
+        assertEquals(UsageWidgetState.NoToken, stateStore.state)
     }
 
     @Test
