@@ -67,7 +67,8 @@ the real token into this file, a commit, a shell argument, or the repository.
        echo "ERROR: live sandbox log not found (expected */log/idea.log)"
      else
        read -rs OPENCODE_TOKEN   # paste the token at the prompt; input is not echoed
-       if grep -qF -- "$OPENCODE_TOKEN" "$LOG"; then echo "LEAK FOUND"; else echo "no token occurrence"; fi
+       [ -n "$OPENCODE_TOKEN" ] || { echo "No token entered"; exit 1; }
+       if printf '%s\n' "$OPENCODE_TOKEN" | grep -qF -f - "$LOG"; then echo "LEAK FOUND"; else echo "no token occurrence"; fi
        unset OPENCODE_TOKEN
      fi
      ```

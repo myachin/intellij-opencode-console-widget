@@ -6,6 +6,7 @@ import com.intellij.util.io.HttpRequests
 import dev.local.opencode.usage.domain.GoStatus
 import dev.local.opencode.usage.domain.UsageSummary
 import java.io.IOException
+import java.net.HttpURLConnection
 import java.time.Instant
 
 class HttpOpenCodeApi(
@@ -43,23 +44,26 @@ class HttpOpenCodeApi(
 
     private fun <T> get(url: String, token: String, parse: (String) -> ApiResult<T>): ApiResult<T> {
         return try {
-            val body = HttpRequests.request(url)
+            HttpRequests.request(url)
                 .connectTimeout(connectTimeoutMs)
                 .readTimeout(readTimeoutMs)
-                .throwStatusCodeException(true)
+                .followRedirects(false)
+                .throwStatusCodeException(false)
                 .tuner { connection ->
                     connection.setRequestProperty("Authorization", "Bearer $token")
                     connection.setRequestProperty("Accept", "application/json")
                 }
-                .readString()
-            parse(body)
-        } catch (e: HttpRequests.HttpStatusException) {
-            when (e.statusCode) {
-                401 -> ApiResult.Failure(ApiError.Unauthorized())
-                429 -> ApiResult.Failure(ApiError.RateLimited())
-                in 500..599 -> ApiResult.Failure(ApiError.Server(e.statusCode))
-                else -> ApiResult.Failure(ApiError.Server(e.statusCode, "Unexpected status ${e.statusCode}"))
-            }
+                .connect { request ->
+                    val connection = request.connection as HttpURLConnection
+                    when (val status = connection.responseCode) {
+                        401 -> ApiResult.Failure(ApiError.Unauthorized())
+                        429 -> ApiResult.Failure(ApiError.RateLimited())
+                        in 200..299 -> parse(request.readString())
+                        in 300..399 -> ApiResult.Failure(ApiError.Server(status, "Redirect not allowed"))
+                        in 500..599 -> ApiResult.Failure(ApiError.Server(status))
+                        else -> ApiResult.Failure(ApiError.Server(status, "Unexpected status $status"))
+                    }
+                }
         } catch (e: JsonSyntaxException) {
             ApiResult.Failure(ApiError.MalformedResponse())
         } catch (e: IOException) {

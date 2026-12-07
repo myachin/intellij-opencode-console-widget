@@ -6,7 +6,9 @@ import dev.local.opencode.usage.api.HttpOpenCodeApi
 import dev.local.opencode.usage.api.OpenCodeApi
 import dev.local.opencode.usage.refresh.UsageRefreshService
 
-data class SettingsModel(val token: String?, val intervalMinutes: Int)
+data class SettingsModel(val token: String?, val intervalMinutes: Int) {
+    override fun toString(): String = "SettingsModel(token=<redacted>, intervalMinutes=$intervalMinutes)"
+}
 
 class SettingsController(
     private val tokenStore: TokenStore,

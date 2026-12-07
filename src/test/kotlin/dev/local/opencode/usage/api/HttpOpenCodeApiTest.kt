@@ -1,10 +1,13 @@
 package dev.local.opencode.usage.api
 
+import com.sun.net.httpserver.HttpServer
 import dev.local.opencode.usage.testutil.TestHttpServer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.net.InetSocketAddress
+import java.util.concurrent.atomic.AtomicInteger
 
 class HttpOpenCodeApiTest {
     @Test
@@ -76,6 +79,43 @@ class HttpOpenCodeApiTest {
         val error = (HttpOpenCodeApi(baseUrl = baseUrl).fetchUsageSummary(token) as ApiResult.Failure).error
         assertFalse(error.message.contains(token))
         assertFalse(error.toString().contains(token))
+    }
+
+    @Test
+    fun `does not follow redirect or forward bearer token to another host`() {
+        val secondHits = AtomicInteger(0)
+        val second = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        second.createContext("/") { exchange ->
+            secondHits.incrementAndGet()
+            val bytes = "{}".toByteArray()
+            exchange.sendResponseHeaders(200, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        second.start()
+
+        val first = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        first.createContext("/console/api") { exchange ->
+            exchange.responseHeaders.add(
+                "Location",
+                "http://127.0.0.1:${second.address.port}/steal"
+            )
+            exchange.sendResponseHeaders(302, -1)
+            exchange.close()
+        }
+        first.start()
+
+        try {
+            val baseUrl = "http://127.0.0.1:${first.address.port}/console/api"
+            val result = HttpOpenCodeApi(baseUrl = baseUrl).fetchUsageSummary("secret-token")
+            assertEquals(
+                ApiError.Server(302, "Redirect not allowed"),
+                (result as ApiResult.Failure).error
+            )
+            assertEquals(0, secondHits.get())
+        } finally {
+            first.stop(0)
+            second.stop(0)
+        }
     }
 
     @Test
