@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Language: ru
+  All artifacts must be written in ru.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+# Per-artifact rules (mandatory)
+rules:
+  specs:
+    - "Every ### Requirement must contain at least one #### Scenario with WHEN/THEN."
+    - "Every #### Scenario must be verifiable by an automated test; if a scenario cannot be automated, state why and describe the live check."
+  design:
+    - Every Risk must have an explicit Mitigation.
+  tasks:
+    - Each task must reference the scenario or scenarios it implements or verifies.
+
+# Per-operation guidance
+operations:
+  apply:
+    guidance:
+      - "Follow TDD: write a failing test before implementation."
+      - "Track progress in tasks.md, one checkbox per task."
+  archive:
+    guidance:
+      - "Before archiving, confirm every #### Scenario is covered by an automated test and verification.md records the live checks."
+      - Update the main specs in the same branch as part of the archive.

@@ -1,0 +1,36 @@
+<idea-plugin>
+    <id>dev.local.opencode.usage</id>
+    <name>OpenCode Usage Widget</name>
+    <vendor>Local</vendor>
+    <description>Shows OpenCode 24-hour spend and monthly limit usage in the Main Toolbar.</description>
+    <depends>com.intellij.modules.platform</depends>
+    <idea-version since-build="263" until-build="263.*"/>
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="dev.local.opencode.usage.state.UsageStateStore"/>
+        <applicationService serviceImplementation="dev.local.opencode.usage.settings.OpenCodeSettings"/>
+        <applicationService serviceImplementation="dev.local.opencode.usage.refresh.UsageRefreshService"/>
+        <applicationConfigurable
+            id="dev.local.opencode.usage.settings"
+            parentId="tools"
+            displayName="OpenCode"
+            instance="dev.local.opencode.usage.settings.OpenCodeConfigurable"/>
+        <startupActivity implementation="dev.local.opencode.usage.OpenCodeStartupActivity"/>
+    </extensions>
+    <actions>
+        <action
+            id="OpenCode.UsageWidget"
+            class="dev.local.opencode.usage.ui.OpenCodeUsageWidgetAction"
+            text="OpenCode Usage"
+            description="OpenCode 24-hour spend and monthly limit">
+            <add-to-group group-id="MainToolbarRight" anchor="last"/>
+        </action>
+        <action
+            id="OpenCode.Refresh"
+            class="dev.local.opencode.usage.ui.RefreshUsageAction"
+            text="Refresh OpenCode Usage"
+            description="Refresh OpenCode usage data"
+            icon="AllIcons.Actions.Refresh">
+            <add-to-group group-id="MainToolbarRight" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
