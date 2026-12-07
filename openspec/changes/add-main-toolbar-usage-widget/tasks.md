@@ -28,9 +28,9 @@
 
 ## 4. Настройки и токен
 
-- [ ] 4.1 Реализовать `TokenStore` поверх PasswordSafe и `OpenCodeSettings` только с интервалом; тесты `Save token`, `Remove token`, `Token survives restart` и `Default interval` проходят.
+- [x] 4.1 Реализовать `TokenStore` поверх PasswordSafe и `OpenCodeSettings` только с интервалом; тесты `Save token`, `Remove token`, `Token survives restart` и `Default interval` проходят.
 - [ ] 4.2 Реализовать настройки Tools → OpenCode: токен, интервал, проверка токена; тесты `Valid interval`, `Invalid interval`, `Valid token`, `Invalid token`, `Validation network failure` и `Settings contain no mutation actions` проходят.
-- [ ] 4.3 Проверить, что токен не попадает в XML и корректно загружается после перезапуска; тесты `Save token`, `Token survives restart` и `Token absent from diagnostics` проходят.
+- [x] 4.3 Проверить, что токен не попадает в XML и корректно загружается после перезапуска; тесты `Save token`, `Token survives restart` и `Token absent from diagnostics` проходят.
 
 ## 5. Виджет и popup
 
