@@ -1,0 +1,44 @@
+package dev.local.opencode.usage.ui
+
+import com.intellij.openapi.Disposable
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.ui.components.JBLabel
+import com.intellij.util.ui.JBUI
+import dev.local.opencode.usage.state.UsageStateStore
+import java.awt.BorderLayout
+import java.awt.Cursor
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
+import java.beans.PropertyChangeListener
+import javax.swing.JPanel
+
+class UsageWidgetComponent(
+    private val store: UsageStateStore = ApplicationManager.getApplication().getService(UsageStateStore::class.java)
+) : JPanel(BorderLayout()), Disposable {
+    private val label = JBLabel()
+    private val listener = PropertyChangeListener {
+        ApplicationManager.getApplication().invokeLater { render() }
+    }
+
+    init {
+        isOpaque = false
+        border = JBUI.Borders.empty(0, 8)
+        add(label, BorderLayout.CENTER)
+        cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        addMouseListener(object : MouseAdapter() {
+            override fun mouseClicked(e: MouseEvent) = UsageDetailsPopup.show(this@UsageWidgetComponent)
+        })
+        store.addListener(listener)
+        render()
+    }
+
+    private fun render() {
+        val render = WidgetPresenter.render(store.state)
+        label.text = render.text
+        toolTipText = render.tooltip
+    }
+
+    override fun dispose() {
+        store.removeListener(listener)
+    }
+}

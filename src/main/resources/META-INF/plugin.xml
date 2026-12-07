@@ -15,4 +15,21 @@
             instance="dev.local.opencode.usage.settings.OpenCodeConfigurable"/>
         <startupActivity implementation="dev.local.opencode.usage.OpenCodeStartupActivity"/>
     </extensions>
+    <actions>
+        <action
+            id="OpenCode.UsageWidget"
+            class="dev.local.opencode.usage.ui.OpenCodeUsageWidgetAction"
+            text="OpenCode Usage"
+            description="OpenCode 24-hour spend and monthly limit">
+            <add-to-group group-id="MainToolbar" anchor="last"/>
+        </action>
+        <action
+            id="OpenCode.Refresh"
+            class="dev.local.opencode.usage.ui.RefreshUsageAction"
+            text="Refresh OpenCode Usage"
+            description="Refresh OpenCode usage data"
+            icon="AllIcons.Actions.Refresh">
+            <add-to-group group-id="MainToolbar" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>
