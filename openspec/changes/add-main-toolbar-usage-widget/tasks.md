@@ -22,7 +22,7 @@
 ## 3. Состояние и обновление
 
 - [x] 3.1 Реализовать `UsageStateStore` и модель состояний; тесты `Loading state`, `No-token state`, `Error with cached data` и `Error without cached data` проходят.
-- [x] 3.2 Реализовать атомарное объединение двух ответов и сохранение последнего полного снимка; тесты `Error with cached data` и `Rate-limited response` проходят.
+- [ ] 3.2 Реализовать атомарное объединение двух ответов и сохранение последнего полного снимка; тесты `Error with cached data` и `Rate-limited response` проходят.
 - [ ] 3.3 Реализовать планировщик с интервалом, стартовым обновлением и остановкой при dispose; тесты `Scheduled refresh`, `Refresh on startup` и `Dispose stops refresh` проходят.
 - [ ] 3.4 Реализовать ручное обновление и защиту от дублей; тесты `Manual refresh` и `Refresh in progress` проходят.
 

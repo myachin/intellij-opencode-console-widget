@@ -854,7 +854,7 @@ git commit -m "feat: add OpenCode API client and error mapping"
 
 ### Task 4: State store and presenters
 
-**Maps to:** `tasks.md` 3.1–3.2 and presentation parts of 5.1–5.2.
+**Maps to:** `tasks.md` 3.1 and presentation parts of 5.1–5.2.
 
 **Files:**
 - Create: `src/main/kotlin/dev/local/opencode/usage/state/UsageWidgetState.kt`
@@ -1145,7 +1145,7 @@ git commit -m "feat: add usage state store and presenters"
 
 ### Task 5: Refresh engine and scheduler contracts
 
-**Maps to:** `tasks.md` 3.3–3.4.
+**Maps to:** `tasks.md` 3.2–3.4.
 
 **Files:**
 - Create: `src/main/kotlin/dev/local/opencode/usage/refresh/RefreshScheduler.kt`
