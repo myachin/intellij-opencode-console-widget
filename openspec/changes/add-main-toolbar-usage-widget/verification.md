@@ -1,0 +1,86 @@
+# Verification
+
+Date: 2026-12-07
+Platform: WebStorm 2026.3.0.1 (build 263.7307.348), macOS (darwin), JDK 21 (Temurin)
+
+## Automated checks
+
+All commands were run from the repository root on branch `change/add-main-toolbar-usage-widget`
+at commit `f126f63` (base) with the Task 10 documentation changes uncommitted.
+
+| Command | Outcome |
+| --- | --- |
+| `./gradlew cleanTest test` | BUILD SUCCESSFUL. JUnit XML reports: 15 suites, **63 tests**, 0 failures, 0 errors, 0 skipped. (`./gradlew test` alone reported `UP-TO-DATE`; `cleanTest` was used to force execution and count results.) |
+| `./gradlew buildPlugin` | BUILD SUCCESSFUL. Archive: `/Users/user/rep.localized/opencode-intellij-widget/build/distributions/opencode-intellij-widget-0.1.0.zip` (84,111 bytes). |
+| `openspec validate --all --strict` | Passed: `✓ change/add-main-toolbar-usage-widget`, `Totals: 1 passed, 0 failed (1 items)`. |
+| `./gradlew build` | BUILD SUCCESSFUL (documented README command re-verified). |
+| `./gradlew test --tests "dev.local.opencode.usage.domain.UsageCalculatorTest"` | BUILD SUCCESSFUL (documented single-test command re-verified). |
+
+## Live checks
+
+**Status: PENDING.** These checks have not been run. The agent had no real OpenCode token
+available and could not drive the sandbox IDE GUI, so no live result is claimed. Every item
+below must be executed and filled in by a human with a real token before tasks 6.2 and 6.3
+are checked.
+
+Shared setup for every scenario:
+
+```bash
+./gradlew runIde
+```
+
+Wait for the sandbox WebStorm window, then open **Settings → Tools → OpenCode**. Never paste
+the real token into this file, a commit, a shell argument, or the repository.
+
+- [ ] **Successful data display** — PENDING
+  1. In **Settings → Tools → OpenCode**, enter a valid token, set the refresh interval to `10`, click **Check token**, confirm `Token is valid`, then click **Apply**.
+  2. Observe the Main Toolbar widget after the initial refresh.
+  3. Expected: widget text `$X.XX · Y.Y%` with the actual account values (for example `$1.19 · 10.4%`), matching the OpenCode web console. Record the observed text and date.
+
+- [ ] **Scheduled refresh** — PENDING
+  1. With a valid token, set the refresh interval to `1` minute and click **Apply**.
+  2. Note the `Updated:` time in the popup (click the widget).
+  3. Wait at least 70 seconds without interacting.
+  4. Expected: a new request is made and the `Updated:` time advances. Then restore the interval to `10` and click **Apply**. Record the before/after timestamps and date.
+
+- [ ] **Manual refresh** — PENDING
+  1. Open the widget popup and click **Refresh** (or use the separate refresh action in the Main Toolbar group).
+  2. Expected: fresh data is requested and the popup `Updated:` time advances. Record the before/after timestamps and date.
+  3. Optionally trigger Refresh twice quickly and confirm no duplicate request is started.
+
+- [ ] **No-token state** — PENDING
+  1. Clear the token field in **Settings → Tools → OpenCode** and click **Apply**.
+  2. Expected: the widget shows `Set token`; clicking it shows `24h spend: —` and `Token is not configured`; no API request is made. Record the observed widget/popup text and date.
+
+- [ ] **Error without cached data** — PENDING
+  1. Restart the sandbox (close the IDE and run `./gradlew runIde` again) so no cached snapshot exists.
+  2. Enter an invalid/expired token, set interval `10`, click **Apply**, and wait for the refresh to fail.
+  3. Expected: the widget shows `Error` (not stale values) with the failure in the tooltip; the popup shows the error message and a **Retry** button. Record the observed error text and date.
+  4. Restore the valid token and click **Apply**.
+
+- [ ] **Token absent from diagnostics** — PENDING
+  1. With an invalid token configured, trigger a failing refresh (Apply or Refresh).
+  2. Locate the sandbox log and search it for the token value without echoing it:
+     ```bash
+     LOG=$(find .intellijPlatform/sandbox build -name idea.log 2>/dev/null | head -1)
+     read -rs OPENCODE_TOKEN   # paste the token at the prompt; input is not echoed
+     grep -F -- "$OPENCODE_TOKEN" "$LOG" && echo "LEAK FOUND" || echo "no token occurrence"
+     unset OPENCODE_TOKEN
+     ```
+  3. Expected: `no token occurrence`. Also confirm the token is absent from the error UI text and `opencode.xml` (`find .intellijPlatform/sandbox -name opencode.xml`). Record `no token occurrence` and the date. Do not record the token.
+
+- [ ] **Token survives restart** — PENDING
+  1. With a valid token applied, close the sandbox IDE completely.
+  2. Run `./gradlew runIde` again.
+  3. Expected: without re-entering the token, the widget refreshes on startup and shows `$X.XX · Y.Y%`. Record the observed text and date.
+
+- [ ] **Popup contents** — PENDING
+  1. With successful data, click the widget.
+  2. Expected: the popup shows `24h spend`, `Monthly used`, `Monthly limit`, `Resets at`, `Updated`, a **Refresh** action, and a **Settings** action. Record the observed fields and date.
+  3. With an error displayed, click the widget and confirm the popup shows the error message, the last updated time if available, and **Retry**.
+
+## Notes
+
+- No real OpenCode token and no live sandbox GUI run were available to the agent. The automated
+  results above are the only results claimed here; all live checks remain PENDING.
+- `tasks.md` 6.2 and 6.3 stay unchecked until the live checklist is completed.

@@ -4,9 +4,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Проект
 
-IntelliJ Platform plugin `opencode-intellij-widget`: отображает в UI IDE данные личного кабинета сервиса OpenCode. Первая поверхность — виджет Main Toolbar (расход за 24 часа и месячный лимит); следующий этап — отдельный Tool Window с полной картиной. Аутентификация — токен пользователя. Конкретные методы API и метрики задаёт пользователь; не выдумывать эндпоинты и поля, пока они не предоставлены.
+IntelliJ Platform plugin `opencode-intellij-widget`: показывает в Main Toolbar WebStorm расход OpenCode за 24 часа и процент месячного лимита в формате `$X.XX · Y.Y%`, с popup деталей, автообновлением по интервалу, ручным обновлением и настройками Tools → OpenCode. Аутентификация — токен пользователя, хранящийся в IDE PasswordSafe. Плагин read-only: только `GET` к `https://opencode.ai/console/api`. Следующий этап roadmap — отдельный Tool Window.
 
-Текущее состояние — ранняя стадия. В репозитории есть `openspec/` (root, `vision.md`, `roadmap.md`, `config.yaml`), `CLAUDE.md`, `.gitignore`, `.idea/`, `.agents/skills/` (OpenSpec-навыки), `.claude/` и `project-icon.svg`. Исходников, системы сборки и README пока нет; git-репозиторий инициализирован, remote пока не добавлен. Не предполагать наличие Gradle-задач, тестов или lint-конфигурации; этот раздел нужно обновить, когда сборка появится.
+Состояние: изменение `add-main-toolbar-usage-widget` реализовано в ветке `change/add-main-toolbar-usage-widget`; автотесты, сборка и `openspec validate --all --strict` проходят. Живая проверка в sandbox WebStorm с реальным токеном ещё не выполнена — см. `openspec/changes/add-main-toolbar-usage-widget/verification.md`; `tasks.md` 6.2–6.3 остаются открытыми.
+
+## Архитектура
+
+Пакеты `dev.local.opencode.usage`:
+
+- `api` — `OpenCodeApi` / `HttpOpenCodeApi`, DTO и типизированные `ApiError`. Только GET, Bearer-токен, таймауты, разбор через платформенный Gson.
+- `domain` — чистые `UsageCalculator`, `UsageFormatter`, модели `UsageSnapshot`, `UsageSummary`, `GoStatus`.
+- `state` — `UsageStateStore` (application service) и `UsageWidgetState`; UI подписывается на изменения.
+- `refresh` — `UsageRefreshEngine` (атомарное объединение двух ответов, защита от дублей, dispose), `UsageRefreshService` (application service), платформенные `AlarmRefreshScheduler` и `PlatformRefreshRunner`.
+- `settings` — `OpenCodeSettings` (persistent, только интервал), `TokenStore` / `PasswordSafeTokenStore`, `SettingsController`, `SettingsPanel`, `OpenCodeConfigurable`.
+- `ui` — `OpenCodeUsageWidgetAction` (`CustomComponentAction` в группе `MainToolbar`), `UsageWidgetComponent`, `UsageDetailsPopup`, `WidgetPresenter`, `DetailsPresenter`.
+- `OpenCodeStartupActivity` — запуск обновления при старте IDE.
+
+UI тонкий: расчёты, форматирование и переходы состояний тестируются без запуска IDE. Регистрация сервисов, настроек, startup activity и actions — в `src/main/resources/META-INF/plugin.xml`.
+
+## Ограничения текущей версии
+
+- Нет Tool Window и уведомлений; данные видны только в виджете Main Toolbar и popup.
+- Поддерживается только WebStorm 2026.3 (`since-build` / `until-build` — `263` / `263.*`).
+- Живая проверка с реальным токеном не выполнена: `verification.md` содержит PENDING-чеклист, `tasks.md` 6.2–6.3 не закрыты.
+- Нет автоматических повторов/backoff при 429; кэш значений не переживает перезапуск IDE.
 
 ## Обязательный процесс
 
@@ -53,7 +74,17 @@ IntelliJ Platform plugin `opencode-intellij-widget`: отображает в UI 
 
 ## Команды
 
-Установлено: `openspec` 2.0.0, Node.js 24, JDK 21 (Temurin). Gradle и wrapper отсутствуют.
+Инструменты: Gradle wrapper 9.9.3, IntelliJ Platform Gradle Plugin 2.20.1, Kotlin 2.5.0, JDK 21 (Temurin), целевая платформа WebStorm 2026.3 (`263.*`, локальная сборка `263.7307.348`), `openspec` 2.0.0, Node.js 24.
+
+```bash
+./gradlew test                                                        # все тесты (JUnit 5)
+./gradlew test --tests "dev.local.opencode.usage.domain.UsageCalculatorTest"  # один тест
+./gradlew build                                                       # полная сборка
+./gradlew buildPlugin                                                 # zip в build/distributions
+./gradlew runIde                                                      # sandbox WebStorm (нужен GUI)
+```
+
+`runIde` запускает GUI и требует реального токена для живой проверки; агентам не запускать его без явной необходимости.
 
 OpenSpec root создан в `openspec/` (`schema: spec-driven`), `openspec list --json` возвращает объект `root`. Повторно `openspec init` не запускать.
 
@@ -68,8 +99,6 @@ openspec instructions <artifact> --change "<change-name>" --json
 openspec validate "<change-name>" --strict            # либо --all
 openspec archive "<change-name>"
 ```
-
-Сборка, тесты и lint пока не настроены; команд для них нет. Не выдумывать `./gradlew ...` — сначала должен появиться build-файл.
 
 ## Языки
 

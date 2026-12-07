@@ -44,7 +44,7 @@
 - [x] 6.1 Прогнать интеграционный тест с локальным HTTP-сервером для обоих эндпоинтов; сценарии `Usage summary request` и `Monthly limit request` проходят end-to-end, `Unauthorized response` и `Malformed response` — unit-тестами API.
 - [ ] 6.2 Собрать и установить плагин в sandbox WebStorm 2026.3; с реальным токеном проверить `Successful data display`, `Scheduled refresh`, `Manual refresh`, `No-token state` и `Error without cached data`.
 - [ ] 6.3 Записать команды, вывод и дату в `verification.md`; подтвердить `Token absent from diagnostics` и `Token survives restart`.
-- [ ] 6.4 Проверить, что README и `CLAUDE.md` соответствуют поведению сценариев `Successful data display`, `No-token state` и `Manual refresh`, и командам сборки; при расхождениях обновить. Проверка документации перед PR.
+- [x] 6.4 Проверить, что README и `CLAUDE.md` соответствуют поведению сценариев `Successful data display`, `No-token state` и `Manual refresh`, и командам сборки; при расхождениях обновить. Проверка документации перед PR.
 
 ## Workflow follow-up
 
