@@ -6,12 +6,12 @@ Platform: WebStorm 2026.3.0.1 (build 263.7307.348), macOS (darwin), JDK 21 (Temu
 ## Automated checks
 
 All commands were run from the repository root on branch `change/add-main-toolbar-usage-widget`
-at commit `eed853e` (final code commit, after the security fix wave).
+at commit `30e6b17` (after the MainToolbarRight fix).
 
 | Command | Outcome |
 | --- | --- |
-| `./gradlew cleanTest test` | BUILD SUCCESSFUL. JUnit XML reports: 15 suites, **66 tests**, 0 failures, 0 errors, 0 skipped. (`./gradlew test` alone reported `UP-TO-DATE`; `cleanTest` was used to force execution and count results.) |
-| `./gradlew buildPlugin` | BUILD SUCCESSFUL. Archive: `/Users/user/rep.localized/opencode-intellij-widget/build/distributions/opencode-intellij-widget-0.1.0.zip` (84,720 bytes). |
+| `./gradlew cleanTest test` | BUILD SUCCESSFUL. JUnit XML reports: 16 suites, **67 tests**, 0 failures, 0 errors, 0 skipped. (`./gradlew test` alone reported `UP-TO-DATE`; `cleanTest` was used to force execution and count results.) |
+| `./gradlew buildPlugin` | BUILD SUCCESSFUL. Archive: `/Users/user/rep.localized/opencode-intellij-widget/build/distributions/opencode-intellij-widget-0.1.0.zip` (84,723 bytes). |
 | `openspec validate --all --strict` | Passed: `✓ change/add-main-toolbar-usage-widget`, `Totals: 1 passed, 0 failed (1 items)`. |
 | `./gradlew build` | BUILD SUCCESSFUL (documented README command re-verified). |
 | `./gradlew test --tests "dev.local.opencode.usage.domain.UsageCalculatorTest"` | BUILD SUCCESSFUL (documented single-test command re-verified). |
@@ -22,6 +22,11 @@ at commit `eed853e` (final code commit, after the security fix wave).
 available and could not drive the sandbox IDE GUI, so no live result is claimed. Every item
 below must be executed and filled in by a human with a real token before tasks 6.2 and 6.3
 are checked.
+
+**Previous live run (before the fix):** the widget did not appear, and `idea.log` reported
+`group with id "MainToolbar" isn't registered`. WebStorm 2026.3 registers the new UI group
+`MainToolbarNewUI` with the right section `MainToolbarRight`; the plugin now targets
+`MainToolbarRight` (see commit `30e6b17`). Rerun from a fresh sandbox after the fix.
 
 Shared setup for every scenario:
 
@@ -34,7 +39,7 @@ the real token into this file, a commit, a shell argument, or the repository.
 
 - [ ] **Successful data display** — PENDING
   1. In **Settings → Tools → OpenCode**, enter a valid token, set the refresh interval to `10`, click **Check token**, confirm `Token is valid`, then click **Apply**.
-  2. Observe the Main Toolbar widget after the initial refresh.
+  2. Observe the Main Toolbar widget in the right section (`MainToolbarRight`) after the initial refresh.
   3. Expected: widget text `$X.XX · Y.Y%` with the actual account values (for example `$1.19 · 10.4%`), matching the OpenCode web console. Record the observed text and date.
 
 - [ ] **Scheduled refresh** — PENDING
