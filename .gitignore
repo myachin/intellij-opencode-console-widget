@@ -1,0 +1,27 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Local Claude settings (machine-specific)
+.claude/settings.local.json
+
+# IntelliJ IDEA local state
+.idea/workspace.xml
+.idea/shelf/
+.idea/httpRequests/
+.idea/queries/
+.idea/dataSources/
+.idea/markdown.xml
+
+# Gradle / build output (once the build exists)
+.gradle/
+build/
+out/
+local.properties
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
