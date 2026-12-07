@@ -1,7 +1,5 @@
 package dev.local.opencode.usage.api
 
-import dev.local.opencode.usage.domain.GoStatus
-import dev.local.opencode.usage.domain.UsageSummary
 import dev.local.opencode.usage.testutil.TestHttpServer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -45,6 +43,39 @@ class HttpOpenCodeApiTest {
             val result = HttpOpenCodeApi(baseUrl = server.baseUrl).fetchUsageSummary("token")
             assertEquals(ApiError.Server(500), (result as ApiResult.Failure).error)
         }
+    }
+
+    @Test
+    fun `maps network failure`() {
+        val server = TestHttpServer()
+        val baseUrl = server.baseUrl
+        server.close()
+        val result = HttpOpenCodeApi(baseUrl = baseUrl).fetchUsageSummary("token")
+        assertEquals(ApiError.Network(), (result as ApiResult.Failure).error)
+    }
+
+    @Test
+    fun `token absent from diagnostics`() {
+        val token = "super-secret-token"
+
+        TestHttpServer(status = 401, body = """{"error":"unauthorized"}""").use { server ->
+            val error = (HttpOpenCodeApi(baseUrl = server.baseUrl).fetchUsageSummary(token) as ApiResult.Failure).error
+            assertFalse(error.message.contains(token))
+            assertFalse(error.toString().contains(token))
+        }
+
+        TestHttpServer(body = "not-json").use { server ->
+            val error = (HttpOpenCodeApi(baseUrl = server.baseUrl).fetchUsageSummary(token) as ApiResult.Failure).error
+            assertFalse(error.message.contains(token))
+            assertFalse(error.toString().contains(token))
+        }
+
+        val server = TestHttpServer()
+        val baseUrl = server.baseUrl
+        server.close()
+        val error = (HttpOpenCodeApi(baseUrl = baseUrl).fetchUsageSummary(token) as ApiResult.Failure).error
+        assertFalse(error.message.contains(token))
+        assertFalse(error.toString().contains(token))
     }
 
     @Test
