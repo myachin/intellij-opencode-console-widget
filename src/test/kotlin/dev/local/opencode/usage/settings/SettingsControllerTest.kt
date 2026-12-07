@@ -16,6 +16,17 @@ class SettingsControllerTest {
     private val controller = SettingsController(tokenStore, settings, api) { applied++ }
 
     @Test
+    fun `load returns stored token and interval`() {
+        tokenStore.setToken("saved")
+        settings.refreshIntervalMinutes = 20
+
+        val model = controller.load()
+
+        assertEquals("saved", model.token)
+        assertEquals(20, model.intervalMinutes)
+    }
+
+    @Test
     fun `apply saves token and interval`() {
         val result = controller.apply("secret", 15)
         assertTrue(result.isSuccess)

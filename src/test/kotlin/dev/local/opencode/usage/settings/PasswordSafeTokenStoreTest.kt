@@ -24,4 +24,14 @@ class PasswordSafeTokenStoreTest {
         store.setToken("  ")
         assertNull(store.getToken())
     }
+
+    @Test
+    fun `token survives restart`() {
+        val storage = FakeCredentialStorage()
+        PasswordSafeTokenStore(storage).setToken("secret")
+
+        val restarted = PasswordSafeTokenStore(storage)
+
+        assertEquals("secret", restarted.getToken())
+    }
 }
