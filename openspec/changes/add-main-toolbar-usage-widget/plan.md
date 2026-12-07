@@ -2559,3 +2559,6 @@ Create a PR only on explicit user request.
 - Конструкторы без аргументов `SettingsController()` и `OpenCodeConfigurable()` отложены до Task 9: им нужен `UsageRefreshService`. В Task 6/7 реализуются только первичные конструкторы.
 - Регистрация `applicationConfigurable` отложена до Task 9 по той же причине.
 - `tasks.md` 3.2 (атомарное объединение и последний снимок) реализуется в Task 5.
+- Task 9 (platform wiring) выполняется раньше Task 8: действия и popup Task 8 зависят от `UsageRefreshService`. Sandbox-проверка Task 9 переносится в Task 10.
+- Task 9 добавляет отложенные конструкторы `SettingsController()` и `OpenCodeConfigurable()` и регистрирует `applicationConfigurable`.
+- Task 8 тестирует `UsageWidgetComponent` в plain JUnit 5 с внедряемым `UsageStateStore`, потому что `BasePlatformTestCase` недоступен в текущем `TestFrameworkType.JUnit5`.
