@@ -4,7 +4,7 @@ An IntelliJ Platform plugin for WebStorm that shows OpenCode account usage direc
 
 ## What it shows and where
 
-- **Main Toolbar widget** — shows the 24-hour spend and monthly limit usage only when the corresponding options in **Widget settings** are enabled. With both enabled the format is `$X.XX · Y.Y%` (for example `$1.19 · 10.4%`); with one enabled only that value is shown; with both disabled the widget shows `OpenCode`. The percentage is `—` when the monthly limit is zero or missing, and `<0.1%` for a non-zero value below 0.05.
+- **Main Toolbar widget** — shows the OpenCode logo followed by the 24-hour spend and monthly limit usage only when the corresponding options in **Widget settings** are enabled. With both enabled the format is `$X.XX · Y.Y%` (for example `$1.19 · 10.4%`); with one enabled only that value is shown; with both disabled the widget shows `OpenCode`. The percentage is `—` when the monthly limit is zero or missing, and `<0.1%` for a non-zero value below 0.05.
 - **Widget states** — `Loading…` while a refresh is running, `Set token` when no token is configured, and `Error` when a refresh fails. On failure the last successful value is kept; the tooltip describes the failure.
 - **Details popup** — click the widget to see 24-hour spend, monthly used and limit amounts in USD, the monthly reset time, the last updated time, and `Refresh`/`Retry` and `Settings` actions.
 - **Refresh action** — a separate refresh action is also available in the Main Toolbar group.

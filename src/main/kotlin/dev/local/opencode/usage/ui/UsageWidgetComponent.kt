@@ -3,6 +3,7 @@ package dev.local.opencode.usage.ui
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.util.IconLoader
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBUI
 import dev.local.opencode.usage.refresh.UsageRefreshService
@@ -14,6 +15,7 @@ import java.awt.Cursor
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.beans.PropertyChangeListener
+import javax.swing.JLabel
 import javax.swing.JPanel
 
 class UsageWidgetComponent(
@@ -24,6 +26,11 @@ class UsageWidgetComponent(
     private val settings: OpenCodeSettings = OpenCodeSettings.getInstance()
 ) : JPanel(BorderLayout()), Disposable {
     private val label = JBLabel()
+    private val logo = JLabel(IconLoader.getIcon(LOGO_PATH, UsageWidgetComponent::class.java)).apply {
+        name = LOGO_NAME
+        isOpaque = false
+        border = JBUI.Borders.emptyRight(4)
+    }
     private val listener = PropertyChangeListener {
         ApplicationManager.getApplication().invokeLater { render() }
     }
@@ -31,6 +38,7 @@ class UsageWidgetComponent(
     init {
         isOpaque = false
         border = JBUI.Borders.empty(0, 8)
+        add(logo, BorderLayout.WEST)
         add(label, BorderLayout.CENTER)
         cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
         addMouseListener(object : MouseAdapter() {
@@ -57,5 +65,10 @@ class UsageWidgetComponent(
 
     override fun dispose() {
         store.removeListener(listener)
+    }
+
+    companion object {
+        const val LOGO_NAME = "opencode.usage.logo"
+        private const val LOGO_PATH = "/dev/local/opencode/usage/icons/opencode.svg"
     }
 }
