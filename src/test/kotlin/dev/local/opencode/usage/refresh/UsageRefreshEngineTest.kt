@@ -3,6 +3,7 @@ package dev.local.opencode.usage.refresh
 import dev.local.opencode.usage.api.ApiError
 import dev.local.opencode.usage.api.ApiResult
 import dev.local.opencode.usage.domain.GoStatus
+import dev.local.opencode.usage.domain.UsageFormatter
 import dev.local.opencode.usage.domain.UsageSummary
 import dev.local.opencode.usage.settings.OpenCodeSettings
 import dev.local.opencode.usage.state.UsageStateStore
@@ -37,7 +38,10 @@ class UsageRefreshEngineTest {
         engine.refresh()
         runner.runNext()
         val state = stateStore.state as UsageWidgetState.Ready
-        assertEquals("$1.19 · 10.4%", state.snapshot.widgetText)
+        assertEquals(
+            "$1.19 · 10.4%",
+            UsageFormatter.formatWidget(state.snapshot.spendUsd, state.snapshot.monthlyPercent)
+        )
         assertEquals(10 * 60_000L, scheduler.delayMillis)
     }
 
@@ -61,7 +65,10 @@ class UsageRefreshEngineTest {
         engine.refresh()
         runner.runNext()
         val state = stateStore.state as UsageWidgetState.Error
-        assertEquals("$1.19 · 10.4%", state.cached?.widgetText)
+        assertEquals(
+            "$1.19 · 10.4%",
+            state.cached?.let { UsageFormatter.formatWidget(it.spendUsd, it.monthlyPercent) }
+        )
     }
 
     @Test
@@ -81,7 +88,10 @@ class UsageRefreshEngineTest {
 
         val state = stateStore.state as UsageWidgetState.Error
         assertEquals(previous, state.cached)
-        assertEquals("$1.19 · 10.4%", state.cached?.widgetText)
+        assertEquals(
+            "$1.19 · 10.4%",
+            state.cached?.let { UsageFormatter.formatWidget(it.spendUsd, it.monthlyPercent) }
+        )
         assertTrue(transitions.none { it is UsageWidgetState.Ready })
         assertTrue(transitions.last() is UsageWidgetState.Error)
     }
@@ -97,7 +107,10 @@ class UsageRefreshEngineTest {
         runner.runNext()
         val state = stateStore.state as UsageWidgetState.Error
         assertEquals("Rate limit exceeded", state.message)
-        assertEquals("$1.19 · 10.4%", state.cached?.widgetText)
+        assertEquals(
+            "$1.19 · 10.4%",
+            state.cached?.let { UsageFormatter.formatWidget(it.spendUsd, it.monthlyPercent) }
+        )
     }
 
     @Test

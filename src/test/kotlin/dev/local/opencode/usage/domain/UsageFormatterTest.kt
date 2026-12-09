@@ -52,4 +52,56 @@ class UsageFormatterTest {
             UsageFormatter.formatWidget(BigDecimal("1.19049775"), BigDecimal("10.42370815"))
         )
     }
+
+    @Test
+    fun `formats widget text with spend only`() {
+        assertEquals(
+            "$1.19",
+            UsageFormatter.formatWidget(
+                BigDecimal("1.19049775"),
+                BigDecimal("10.42370815"),
+                showSpend = true,
+                showMonthlyLimit = false
+            )
+        )
+    }
+
+    @Test
+    fun `formats widget text with monthly limit only`() {
+        assertEquals(
+            "10.4%",
+            UsageFormatter.formatWidget(
+                BigDecimal("1.19049775"),
+                BigDecimal("10.42370815"),
+                showSpend = false,
+                showMonthlyLimit = true
+            )
+        )
+    }
+
+    @Test
+    fun `formats widget text with no indicators`() {
+        assertEquals(
+            "",
+            UsageFormatter.formatWidget(
+                BigDecimal("1.19049775"),
+                BigDecimal("10.42370815"),
+                showSpend = false,
+                showMonthlyLimit = false
+            )
+        )
+    }
+
+    @Test
+    fun `formats unavailable percentage when only monthly limit is enabled`() {
+        assertEquals(
+            "—",
+            UsageFormatter.formatWidget(
+                BigDecimal("1.19049775"),
+                null,
+                showSpend = false,
+                showMonthlyLimit = true
+            )
+        )
+    }
 }

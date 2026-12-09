@@ -3,6 +3,7 @@ package dev.local.opencode.usage.ui
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.UIUtil
 import dev.local.opencode.usage.domain.UsageSnapshot
+import dev.local.opencode.usage.settings.OpenCodeSettings
 import dev.local.opencode.usage.state.UsageStateStore
 import dev.local.opencode.usage.state.UsageWidgetState
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -26,7 +27,7 @@ class UsageWidgetComponentTest {
     fun `renders ready state`() {
         val store = UsageStateStore()
         store.update(UsageWidgetState.Ready(snapshot))
-        val component = UsageWidgetComponent(store)
+        val component = UsageWidgetComponent(store, settings = OpenCodeSettings())
         try {
             val label = requireNotNull(UIUtil.findComponentOfType(component, JBLabel::class.java))
             assertEquals("$1.19 · 10.4%", label.text)
@@ -40,7 +41,7 @@ class UsageWidgetComponentTest {
     fun `renders error indicator with cached data`() {
         val store = UsageStateStore()
         store.update(UsageWidgetState.Error("Network error", snapshot))
-        val component = UsageWidgetComponent(store)
+        val component = UsageWidgetComponent(store, settings = OpenCodeSettings())
         try {
             val label = requireNotNull(UIUtil.findComponentOfType(component, JBLabel::class.java))
             assertEquals("$1.19 · 10.4%", label.text)
@@ -55,7 +56,7 @@ class UsageWidgetComponentTest {
     fun `requests refresh when first displayed without data`() {
         val store = UsageStateStore()
         var refreshes = 0
-        val component = UsageWidgetComponent(store) { refreshes++ }
+        val component = UsageWidgetComponent(store, refreshOnDisplay = { refreshes++ }, settings = OpenCodeSettings())
         try {
             assertEquals(1, refreshes)
         } finally {
@@ -68,9 +69,56 @@ class UsageWidgetComponentTest {
         val store = UsageStateStore()
         store.update(UsageWidgetState.Ready(snapshot))
         var refreshes = 0
-        val component = UsageWidgetComponent(store) { refreshes++ }
+        val component = UsageWidgetComponent(store, refreshOnDisplay = { refreshes++ }, settings = OpenCodeSettings())
         try {
             assertEquals(0, refreshes)
+        } finally {
+            component.dispose()
+        }
+    }
+
+    @Test
+    fun `renders only enabled indicator from settings`() {
+        val store = UsageStateStore()
+        store.update(UsageWidgetState.Ready(snapshot))
+        val settings = OpenCodeSettings().apply { showMonthlyLimit = false }
+        val component = UsageWidgetComponent(store, refreshOnDisplay = {}, settings = settings)
+        try {
+            val label = requireNotNull(UIUtil.findComponentOfType(component, JBLabel::class.java))
+            assertEquals("$1.19", label.text)
+        } finally {
+            component.dispose()
+        }
+    }
+
+    @Test
+    fun `renders neutral label when both indicators are disabled`() {
+        val store = UsageStateStore()
+        store.update(UsageWidgetState.Ready(snapshot))
+        val settings = OpenCodeSettings().apply {
+            show24hSpend = false
+            showMonthlyLimit = false
+        }
+        val component = UsageWidgetComponent(store, refreshOnDisplay = {}, settings = settings)
+        try {
+            val label = requireNotNull(UIUtil.findComponentOfType(component, JBLabel::class.java))
+            assertEquals("OpenCode", label.text)
+        } finally {
+            component.dispose()
+        }
+    }
+
+    @Test
+    fun `renders neutral label without token when both indicators are disabled`() {
+        val store = UsageStateStore()
+        val settings = OpenCodeSettings().apply {
+            show24hSpend = false
+            showMonthlyLimit = false
+        }
+        val component = UsageWidgetComponent(store, refreshOnDisplay = {}, settings = settings)
+        try {
+            val label = requireNotNull(UIUtil.findComponentOfType(component, JBLabel::class.java))
+            assertEquals("OpenCode", label.text)
         } finally {
             component.dispose()
         }

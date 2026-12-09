@@ -26,6 +26,15 @@ class WidgetPresenterTest {
         assertEquals("Loading…", WidgetPresenter.render(UsageWidgetState.Loading()).text)
     }
 
+    @Test
+    fun `loading state with cache shows only enabled indicator`() {
+        val render = WidgetPresenter.render(
+            UsageWidgetState.Loading(snapshot),
+            WidgetDisplayOptions(showSpend = true, showMonthlyLimit = false)
+        )
+        assertEquals("$1.19", render.text)
+    }
+
     @Test fun `no token state prompts settings`() {
         assertEquals("Set token", WidgetPresenter.render(UsageWidgetState.NoToken).text)
     }
@@ -40,5 +49,71 @@ class WidgetPresenterTest {
         val render = WidgetPresenter.render(UsageWidgetState.Error("Network error"))
         assertEquals("Error", render.text)
         assertTrue(render.isError)
+    }
+
+    @Test
+    fun `ready state shows only spend when monthly limit is disabled`() {
+        val render = WidgetPresenter.render(
+            UsageWidgetState.Ready(snapshot),
+            WidgetDisplayOptions(showSpend = true, showMonthlyLimit = false)
+        )
+        assertEquals("$1.19", render.text)
+    }
+
+    @Test
+    fun `ready state shows only percentage when spend is disabled`() {
+        val render = WidgetPresenter.render(
+            UsageWidgetState.Ready(snapshot),
+            WidgetDisplayOptions(showSpend = false, showMonthlyLimit = true)
+        )
+        assertEquals("10.4%", render.text)
+    }
+
+    @Test
+    fun `ready state shows neutral label when both indicators are disabled`() {
+        val render = WidgetPresenter.render(
+            UsageWidgetState.Ready(snapshot),
+            WidgetDisplayOptions(showSpend = false, showMonthlyLimit = false)
+        )
+        assertEquals("OpenCode", render.text)
+    }
+
+    @Test
+    fun `no token state shows neutral label when both indicators are disabled`() {
+        val render = WidgetPresenter.render(
+            UsageWidgetState.NoToken,
+            WidgetDisplayOptions(showSpend = false, showMonthlyLimit = false)
+        )
+        assertEquals("OpenCode", render.text)
+    }
+
+    @Test
+    fun `loading without cache shows neutral label when both indicators are disabled`() {
+        val render = WidgetPresenter.render(
+            UsageWidgetState.Loading(),
+            WidgetDisplayOptions(showSpend = false, showMonthlyLimit = false)
+        )
+        assertEquals("OpenCode", render.text)
+    }
+
+    @Test
+    fun `error keeps enabled cached indicator and warning`() {
+        val render = WidgetPresenter.render(
+            UsageWidgetState.Error("Network error", snapshot),
+            WidgetDisplayOptions(showSpend = true, showMonthlyLimit = false)
+        )
+        assertEquals("$1.19", render.text)
+        assertTrue(render.isError)
+        assertEquals("Network error", render.tooltip)
+    }
+
+    @Test
+    fun `monthly limit only without percentage shows dash`() {
+        val noPercent = snapshot.copy(monthlyPercent = null)
+        val render = WidgetPresenter.render(
+            UsageWidgetState.Ready(noPercent),
+            WidgetDisplayOptions(showSpend = false, showMonthlyLimit = true)
+        )
+        assertEquals("—", render.text)
     }
 }

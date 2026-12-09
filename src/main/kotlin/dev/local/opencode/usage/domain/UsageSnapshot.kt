@@ -10,6 +10,4 @@ data class UsageSnapshot(
     val monthlyLimitMicroCents: Long?,
     val monthlyResetsAt: Instant?,
     val lastUpdated: Instant
-) {
-    val widgetText: String get() = UsageFormatter.formatWidget(spendUsd, monthlyPercent)
-}
+)

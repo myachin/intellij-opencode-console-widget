@@ -1,13 +1,13 @@
 # toolbar-usage-widget Specification
 
 ## Purpose
-Описывает виджет Main Toolbar, который показывает расход за 24 часа и процент месячного лимита, состояния загрузки и ошибок, popup с деталями, а также автоматическое и ручное обновление.
+Описывает виджет Main Toolbar, который показывает включённые в настройках показатели — расход за 24 часа и процент месячного лимита, — а также состояния загрузки и ошибок, popup с деталями, автоматическое и ручное обновление.
 
 ## Requirements
 
 ### Requirement: Toolbar display format
 
-The system SHALL display the 24-hour spend and monthly limit percentage in the Main Toolbar as `<spend> · <percentage>`, where spend is USD with two decimals and percentage is one decimal followed by `%`, `<0.1%` for a non-zero value below 0.05, or `—` when unavailable.
+The system SHALL display 24-hour spend in USD with two decimals and monthly limit percentage with one decimal followed by `%`, `<0.1%` for a non-zero value below 0.05, or `—` when unavailable. When both indicators are enabled, they SHALL be joined as `<spend> · <percentage>`.
 
 #### Scenario: Successful data display
 
@@ -33,6 +33,45 @@ The system SHALL display the 24-hour spend and monthly limit percentage in the M
 
 - **WHEN** the monthly percentage cannot be calculated because the limit is zero or the month meter is missing
 - **THEN** the widget shows `$1.19 · —`
+
+### Requirement: Indicator visibility
+
+The system SHALL show each widget indicator only when its corresponding widget display setting is enabled, and SHALL show the neutral label `OpenCode` when both indicators are disabled.
+
+#### Scenario: Both indicators enabled
+
+- **WHEN** both widget display settings are enabled and data is available
+- **THEN** the widget shows `<spend> · <percentage>`
+
+#### Scenario: Only 24-hour spend enabled
+
+- **WHEN** only the 24-hour spend setting is enabled and data is available
+- **THEN** the widget shows the spend without a percentage or separator
+
+#### Scenario: Only monthly limit enabled
+
+- **WHEN** only the monthly limit setting is enabled and the percentage is available
+- **THEN** the widget shows only the percentage
+
+#### Scenario: Only monthly limit enabled without percentage
+
+- **WHEN** only the monthly limit setting is enabled and the percentage is unavailable
+- **THEN** the widget shows `—`
+
+#### Scenario: Both indicators disabled
+
+- **WHEN** both widget display settings are disabled and data is available
+- **THEN** the widget shows `OpenCode` without spend or percentage
+
+#### Scenario: Both indicators disabled without token
+
+- **WHEN** both widget display settings are disabled and no token is configured
+- **THEN** the widget shows `OpenCode` instead of the token prompt
+
+#### Scenario: Error keeps enabled cached indicator
+
+- **WHEN** a refresh fails, cached data exists, and only one indicator is enabled
+- **THEN** the widget shows only the enabled cached indicator and keeps the error indicator and tooltip
 
 ### Requirement: Widget states
 
