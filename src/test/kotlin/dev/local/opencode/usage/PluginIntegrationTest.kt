@@ -2,6 +2,7 @@ package dev.local.opencode.usage
 
 import com.sun.net.httpserver.HttpServer
 import dev.local.opencode.usage.api.HttpOpenCodeApi
+import dev.local.opencode.usage.domain.UsageFormatter
 import dev.local.opencode.usage.refresh.UsageRefreshEngine
 import dev.local.opencode.usage.settings.OpenCodeSettings
 import dev.local.opencode.usage.state.UsageStateStore
@@ -44,7 +45,10 @@ class PluginIntegrationTest {
             )
             engine.refresh()
             val state = stateStore.state as UsageWidgetState.Ready
-            assertEquals("$1.19 · 10.4%", state.snapshot.widgetText)
+            assertEquals(
+                "$1.19 · 10.4%",
+                UsageFormatter.formatWidget(state.snapshot.spendUsd, state.snapshot.monthlyPercent)
+            )
         } finally {
             server.stop(0)
         }

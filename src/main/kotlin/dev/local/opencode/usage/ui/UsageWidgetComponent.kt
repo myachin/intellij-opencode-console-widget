@@ -6,6 +6,7 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBUI
 import dev.local.opencode.usage.refresh.UsageRefreshService
+import dev.local.opencode.usage.settings.OpenCodeSettings
 import dev.local.opencode.usage.state.UsageStateStore
 import dev.local.opencode.usage.state.UsageWidgetState
 import java.awt.BorderLayout
@@ -19,7 +20,8 @@ class UsageWidgetComponent(
     private val store: UsageStateStore = ApplicationManager.getApplication().getService(UsageStateStore::class.java),
     private val refreshOnDisplay: () -> Unit = {
         ApplicationManager.getApplication().getService(UsageRefreshService::class.java).refresh()
-    }
+    },
+    private val settings: OpenCodeSettings = OpenCodeSettings.getInstance()
 ) : JPanel(BorderLayout()), Disposable {
     private val label = JBLabel()
     private val listener = PropertyChangeListener {
@@ -42,11 +44,16 @@ class UsageWidgetComponent(
     }
 
     private fun render() {
-        val render = WidgetPresenter.render(store.state)
+        val render = WidgetPresenter.render(store.state, displayOptions())
         label.text = render.text
         label.icon = if (render.isError) AllIcons.General.Warning else null
         toolTipText = render.tooltip
     }
+
+    private fun displayOptions() = WidgetDisplayOptions(
+        showSpend = settings.show24hSpend,
+        showMonthlyLimit = settings.showMonthlyLimit
+    )
 
     override fun dispose() {
         store.removeListener(listener)

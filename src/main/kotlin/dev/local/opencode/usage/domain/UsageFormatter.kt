@@ -15,6 +15,16 @@ object UsageFormatter {
         return percent.setScale(1, RoundingMode.HALF_UP).toPlainString() + "%"
     }
 
-    fun formatWidget(spendUsd: BigDecimal, percent: BigDecimal?): String =
-        formatSpend(spendUsd) + " · " + formatPercent(percent)
+    fun formatWidget(
+        spendUsd: BigDecimal,
+        percent: BigDecimal?,
+        showSpend: Boolean = true,
+        showMonthlyLimit: Boolean = true
+    ): String {
+        val parts = buildList {
+            if (showSpend) add(formatSpend(spendUsd))
+            if (showMonthlyLimit) add(formatPercent(percent))
+        }
+        return parts.joinToString(" · ")
+    }
 }

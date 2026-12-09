@@ -7,7 +7,11 @@ import com.intellij.openapi.components.Storage
 
 @State(name = "OpenCodeSettings", storages = [Storage("opencode.xml")])
 class OpenCodeSettings : PersistentStateComponent<OpenCodeSettings.State> {
-    data class State(var refreshIntervalMinutes: Int = DEFAULT_INTERVAL_MINUTES)
+    data class State(
+        var refreshIntervalMinutes: Int = DEFAULT_INTERVAL_MINUTES,
+        var show24hSpend: Boolean = true,
+        var showMonthlyLimit: Boolean = true
+    )
 
     private var myState = State()
 
@@ -17,6 +21,14 @@ class OpenCodeSettings : PersistentStateComponent<OpenCodeSettings.State> {
     var refreshIntervalMinutes: Int
         get() = myState.refreshIntervalMinutes.coerceIn(MIN_INTERVAL, MAX_INTERVAL)
         set(value) { myState.refreshIntervalMinutes = value.coerceIn(MIN_INTERVAL, MAX_INTERVAL) }
+
+    var show24hSpend: Boolean
+        get() = myState.show24hSpend
+        set(value) { myState.show24hSpend = value }
+
+    var showMonthlyLimit: Boolean
+        get() = myState.showMonthlyLimit
+        set(value) { myState.showMonthlyLimit = value }
 
     companion object {
         const val DEFAULT_INTERVAL_MINUTES = 10

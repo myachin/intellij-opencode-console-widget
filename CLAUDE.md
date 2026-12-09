@@ -16,8 +16,8 @@ IntelliJ Platform plugin `opencode-intellij-widget`: показывает в Mai
 - `domain` — чистые `UsageCalculator`, `UsageFormatter`, модели `UsageSnapshot`, `UsageSummary`, `GoStatus`.
 - `state` — `UsageStateStore` (application service) и `UsageWidgetState`; UI подписывается на изменения.
 - `refresh` — `UsageRefreshEngine` (атомарное объединение двух ответов, защита от дублей, перевзвод планировщика при `NoToken`, dispose), `UsageRefreshService` (application service), платформенные `AlarmRefreshScheduler` и `PlatformRefreshRunner`.
-- `settings` — `OpenCodeSettings` (persistent, только интервал), `TokenStore` / `PasswordSafeTokenStore`, `SettingsController`, `SettingsPanel`, `OpenCodeConfigurable`.
-- `ui` — `OpenCodeUsageWidgetAction` (`CustomComponentAction` в группе `MainToolbarRight`, правая секция `MainToolbarNewUI` в WebStorm 2026.3), `UsageWidgetComponent` (при первом показе в `NoToken` инициирует refresh), `UsageDetailsPopup`, `WidgetPresenter`, `DetailsPresenter`.
+- `settings` — `OpenCodeSettings` (persistent: интервал обновления и флаги отображения виджета), `TokenStore` / `PasswordSafeTokenStore`, `SettingsController`, `SettingsPanel`, `OpenCodeConfigurable`.
+- `ui` — `OpenCodeUsageWidgetAction` (`CustomComponentAction` в группе `MainToolbarRight`, правая секция `MainToolbarNewUI` в WebStorm 2026.3), `UsageWidgetComponent` (при первом показе в `NoToken` инициирует refresh, при рендере учитывает настройки виджета), `UsageDetailsPopup`, `WidgetPresenter`, `DetailsPresenter`.
 - `OpenCodeStartupActivity` — запуск обновления при старте IDE.
 
 UI тонкий: расчёты, форматирование и переходы состояний тестируются без запуска IDE. Регистрация сервисов, настроек, startup activity и actions — в `src/main/resources/META-INF/plugin.xml`.
